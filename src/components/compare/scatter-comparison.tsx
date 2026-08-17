@@ -15,7 +15,7 @@ import {
   YAxis,
 } from 'recharts';
 import { useFormat } from '@/hooks/use-format';
-import { linearFit, type PairedSample } from '@/lib/stats';
+import { comparisonFitPoints, linearFit, type PairedSample } from '@/lib/stats';
 
 /**
  * Node against reference, with the identity line and the reference's own
@@ -57,7 +57,9 @@ export function ScatterComparison({
   const format = useFormat();
   const reduceMotion = useReducedMotion();
 
-  const fit = useMemo(() => linearFit(samples), [samples]);
+  // Mapped through the named helper, so the fitted direction and the axes
+  // below cannot drift apart.
+  const fit = useMemo(() => linearFit(comparisonFitPoints(samples)), [samples]);
 
   const { data, domain } = useMemo(() => {
     if (samples.length === 0) {

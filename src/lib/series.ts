@@ -217,6 +217,59 @@ export function hasAnyValue(readings: EspReading[], key: MetricKey): boolean {
  * rather than drawing an empty one anchored at zero — an axis running 0 to 1
  * under a metric that never reported implies a measurement of zero.
  */
+/**
+ * Round a rough interval up to a human step: 1, 2, 2.5 or 5 times a power of
+ * ten. These are the intervals people read without effort.
+ */
+function niceStep(rough: number): number {
+  if (!Number.isFinite(rough) || rough <= 0) return 1;
+  const exponent = Math.floor(Math.log10(rough));
+  const magnitude = 10 ** exponent;
+  const base = rough / magnitude;
+
+  const nice =
+    base <= 1 ? 1 : base <= 2 ? 2 : base <= 2.5 ? 2.5 : base <= 5 ? 5 : 10;
+  return nice * magnitude;
+}
+
+/**
+ * A domain snapped to round numbers, with the ticks that go with it.
+ *
+ * Deriving ticks straight from a data-fitted domain produces axes labelled
+ * 0.8 / 0.5 / 0.1 / -0.4 — unevenly spaced and awkward to read off. For a
+ * figure that ends up in a thesis the axis should land on round values, so the
+ * domain is widened outward to the nearest step rather than the data being
+ * altered to suit it.
+ */
+export function niceDomain(
+  min: number,
+  max: number,
+  targetTicks = 5,
+): { domain: [number, number]; ticks: number[] } | null {
+  if (!Number.isFinite(min) || !Number.isFinite(max)) return null;
+
+  if (min === max) {
+    const nudge = Math.abs(min) > 0 ? Math.abs(min) * 0.1 : 1;
+    return niceDomain(min - nudge, max + nudge, targetTicks);
+  }
+
+  const step = niceStep((max - min) / Math.max(1, targetTicks));
+  const lo = Math.floor(min / step) * step;
+  const hi = Math.ceil(max / step) * step;
+
+  // Steps like 0.1 accumulate binary error, so each tick is rounded back to the
+  // precision the step itself implies.
+  const decimals = Math.max(0, -Math.floor(Math.log10(step)) + 1);
+  const round = (value: number) => Number(value.toFixed(decimals));
+
+  const ticks: number[] = [];
+  for (let value = lo; value <= hi + step / 2; value += step) {
+    ticks.push(round(value));
+  }
+
+  return { domain: [round(lo), round(hi)], ticks };
+}
+
 export function valueDomain(
   values: readonly (number | null)[],
   paddingFraction = 0.08,

@@ -1,5 +1,9 @@
 # The Google Apps Script API
 
+The script is **already deployed and the firmware depends on it**. It is treated
+as a fixed external API and is not rewritten from this codebase. One branch is
+added to it — `action=calibration` — and that is the only change.
+
 ## Secrets do not live in `Code.gs`
 
 `apps-script/Code.gs` is committed to a **public** repository, so the sheet id
@@ -25,10 +29,6 @@ The token is not real security on its own. A web app published to "Anyone" is
 genuinely public; the token only stops casual scraping. The sheet's own sharing
 settings are the real boundary.
 
-
-The script is **already deployed and the firmware depends on it**. It is treated
-as a fixed external API and is not rewritten from this codebase. One branch is
-added to it — `action=calibration` — and that is the only change.
 
 ## The one thing that governs the whole client design
 
@@ -152,9 +152,17 @@ than actually exist once the sheet grows past the limit. Not a bug to fix here �
 the script is a fixed external API — but the analysis views must not assume a
 range query is exhaustive.
 
-## The branch to add: `action=calibration`
+## The `action=calibration` branch — WRITTEN, AWAITING DEPLOY
 
-Backed by a new tab `Calibration_Runs`, with these columns:
+`apps-script/Code.gs` in this repo already contains it. Until you paste that file
+into the editor and **Deploy → Manage deployments → New version**, the app's
+calibration routes answer `501 UPSTREAM_ACTION_MISSING` and the UI says "deploy
+the script" rather than reporting a generic outage — the live deployment
+currently returns `ERROR: unknown action calibration`, which is detected
+explicitly.
+
+Run `setupSheets` once after deploying to create the `Calibration_Runs` tab with
+its header row. Its columns:
 
 | Col | Header | Type |
 |---|---|---|
@@ -175,9 +183,15 @@ Two sub-actions, matching the existing style:
 - `?action=calibration&sub=list&token=…` → `{count, rows[]}`
 - `?action=calibration&sub=append&name=&metric=&model=&coefficients=&n=&r2=&rmse=&range=&pointids=&notes=&token=…` → `{ok:true}`
 
-The client side is already written against this contract in
-`src/lib/providers/sheets-provider.ts`. The script code lands in
-`apps-script/Code.gs` in Phase 4.
+The client side is written against this contract in
+`src/lib/providers/sheets-provider.ts`, and the JSON keys produced by the
+script's own `keyFor()` over `HEADERS_CAL` were verified to match
+`calibrationRunSchema` exactly: `created, name, metric, model, coefficients, n,
+r2, rmse, range_covered, point_ids, notes`.
+
+Rows are append-only. A saved fit records what was believed at a point in time,
+so editing one in place would destroy the history the student needs in order to
+say which constants produced which dataset.
 
 ## Redeploying — the step that is easy to miss
 

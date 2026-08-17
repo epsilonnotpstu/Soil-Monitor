@@ -14,6 +14,7 @@ import {
   YAxis,
 } from 'recharts';
 import { useFormat } from '@/hooks/use-format';
+import { niceDomain } from '@/lib/series';
 import { blandAltman, type PairedSample } from '@/lib/stats';
 
 /**
@@ -54,8 +55,8 @@ export function BlandAltmanChart({
    * area whenever every difference happens to fall inside them, which is the
    * normal case for well-agreeing methods.
    */
-  const yDomain = useMemo((): [number, number] | undefined => {
-    if (!agreement) return undefined;
+  const axis = useMemo(() => {
+    if (!agreement) return null;
 
     const candidates = [
       ...agreement.points.map((p) => p.difference),
@@ -63,10 +64,7 @@ export function BlandAltmanChart({
       agreement.lowerLoA,
       0,
     ];
-    const min = Math.min(...candidates);
-    const max = Math.max(...candidates);
-    const pad = (max - min || 1) * 0.12;
-    return [min - pad, max + pad];
+    return niceDomain(Math.min(...candidates), Math.max(...candidates), 5);
   }, [agreement]);
 
   if (!agreement) {
@@ -122,7 +120,8 @@ export function BlandAltmanChart({
           <YAxis
             dataKey="difference"
             type="number"
-            domain={yDomain ?? ['auto', 'auto']}
+            domain={axis?.domain ?? ['auto', 'auto']}
+            ticks={axis?.ticks}
             tick={axisTick}
             tickLine={false}
             axisLine={false}

@@ -34,6 +34,43 @@ export type PairedSample = {
   id?: string;
 };
 
+/**
+ * A point to fit a curve through, in explicit predictor/response terms.
+ *
+ * `linearFit` and `poly2Fit` work on these rather than on PairedSample, because
+ * they serve two different jobs with different predictors. Method comparison
+ * fits node against the reference meter; calibration fits reference moisture
+ * against the node's raw ADC, where no "reference meter value" sits on the x
+ * axis at all. Naming the axes by role keeps both honest.
+ */
+export type FitPoint = {
+  /** Predictor — the x axis. */
+  x: number;
+  /** Response — the y axis. */
+  y: number;
+  id?: string;
+};
+
+/**
+ * Fit points for a method comparison: the reference meter predicts the node.
+ *
+ * Any chart drawing this fit must plot reference on x and node on y. Fitting one
+ * way and plotting the other yields a plausible, wrong line.
+ */
+export function comparisonFitPoints(
+  samples: readonly PairedSample[],
+): FitPoint[] {
+  return samples.map((s) => ({
+    x: s.reference,
+    y: s.node,
+    ...(s.id === undefined ? {} : { id: s.id }),
+  }));
+}
+
+function finitePoints(points: readonly FitPoint[]): FitPoint[] {
+  return points.filter((p) => Number.isFinite(p.x) && Number.isFinite(p.y));
+}
+
 function finitePairs(samples: readonly PairedSample[]): PairedSample[] {
   return samples.filter(
     (s) => Number.isFinite(s.reference) && Number.isFinite(s.node),
@@ -102,17 +139,17 @@ export function pearson(samples: readonly PairedSample[]): number | null {
  * for the quadratic fit, where they are not equivalent.
  */
 function rSquaredFromResiduals(
-  pairs: readonly PairedSample[],
+  points: readonly FitPoint[],
   predict: (x: number) => number,
 ): number | null {
-  const my = mean(pairs.map((p) => p.node));
+  const my = mean(points.map((p) => p.y));
   if (my === null) return null;
 
   let ssRes = 0;
   let ssTot = 0;
-  for (const { reference, node } of pairs) {
-    ssRes += (node - predict(reference)) ** 2;
-    ssTot += (node - my) ** 2;
+  for (const { x, y } of points) {
+    ssRes += (y - predict(x)) ** 2;
+    ssTot += (y - my) ** 2;
   }
 
   if (ssTot === 0) return null;
@@ -131,19 +168,19 @@ export type LinearFit = {
 };
 
 /** Ordinary least squares y = slope·x + intercept. */
-export function linearFit(samples: readonly PairedSample[]): LinearFit | null {
-  const pairs = finitePairs(samples);
+export function linearFit(points: readonly FitPoint[]): LinearFit | null {
+  const pairs = finitePoints(points);
   if (pairs.length < 2) return null;
 
-  const mx = mean(pairs.map((p) => p.reference));
-  const my = mean(pairs.map((p) => p.node));
+  const mx = mean(pairs.map((p) => p.x));
+  const my = mean(pairs.map((p) => p.y));
   if (mx === null || my === null) return null;
 
   let sxy = 0;
   let sxx = 0;
-  for (const { reference, node } of pairs) {
-    sxy += (reference - mx) * (node - my);
-    sxx += (reference - mx) ** 2;
+  for (const { x, y } of pairs) {
+    sxy += (x - mx) * (y - my);
+    sxx += (x - mx) ** 2;
   }
 
   // Every x identical: a vertical relationship has no least-squares line.
@@ -224,11 +261,11 @@ function solve(matrix: number[][], rhs: number[]): number[] | null {
  * back to the original x, so callers and the emitted firmware constants work in
  * raw ADC units.
  */
-export function poly2Fit(samples: readonly PairedSample[]): Poly2Fit | null {
-  const pairs = finitePairs(samples);
+export function poly2Fit(points: readonly FitPoint[]): Poly2Fit | null {
+  const pairs = finitePoints(points);
   if (pairs.length < 3) return null;
 
-  const mx = mean(pairs.map((p) => p.reference));
+  const mx = mean(pairs.map((p) => p.x));
   if (mx === null) return null;
 
   let s0 = 0;
@@ -240,8 +277,8 @@ export function poly2Fit(samples: readonly PairedSample[]): Poly2Fit | null {
   let t1 = 0;
   let t2 = 0;
 
-  for (const { reference, node: y } of pairs) {
-    const u = reference - mx;
+  for (const { x, y } of pairs) {
+    const u = x - mx;
     const u2 = u * u;
     s0 += 1;
     s1 += u;
@@ -412,7 +449,7 @@ export function comparisonSummary(
   samples: readonly PairedSample[],
 ): ComparisonSummary {
   const pairs = finitePairs(samples);
-  const fit = linearFit(pairs);
+  const fit = linearFit(comparisonFitPoints(pairs));
   const errors = errorStats(pairs);
   const agreement = blandAltman(pairs);
 

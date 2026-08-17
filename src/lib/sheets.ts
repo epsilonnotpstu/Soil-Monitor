@@ -146,9 +146,22 @@ export async function callAppsScript<T = unknown>(
   // message, so it is surfaced as-is.
   const plainError = /^\s*ERROR:\s*(.+)$/s.exec(text);
   if (plainError) {
+    const message = plainError[1]?.trim() ?? 'unknown error';
+
+    // The deployment predates this branch. That is a specific, fixable state —
+    // paste the updated Code.gs and deploy a new version — and it deserves its
+    // own code rather than being reported as "Google is unreachable".
+    if (/unknown (action|calibration sub-action)/i.test(message)) {
+      throw new UpstreamError(
+        'UPSTREAM_ACTION_MISSING',
+        `The deployed Apps Script does not support this action yet (${message}). Paste the updated apps-script/Code.gs and deploy a new version.`,
+        { action },
+      );
+    }
+
     throw new UpstreamError(
       'UPSTREAM_UNAVAILABLE',
-      `Apps Script reported: ${plainError[1]?.trim() ?? 'unknown error'}`,
+      `Apps Script reported: ${message}`,
       { action },
     );
   }

@@ -16,6 +16,8 @@ const STATUS_BY_CODE: Record<ApiErrorCode, number> = {
   UNAUTHORISED: 401,
   // The upstream is reachable but wrong, which is a gateway problem, not ours.
   UPSTREAM_MALFORMED: 502,
+  // The script is running an older deployment that lacks this branch.
+  UPSTREAM_ACTION_MISSING: 501,
   UPSTREAM_TIMEOUT: 503,
   UPSTREAM_UNAVAILABLE: 503,
   NOT_CONFIGURED: 503,

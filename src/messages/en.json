@@ -98,7 +98,8 @@
     "UPSTREAM_UNAVAILABLE": "Could not reach Apps Script.",
     "UPSTREAM_MALFORMED": "Apps Script returned an unexpected response.",
     "NOT_CONFIGURED": "Apps Script is not configured.",
-    "INTERNAL": "Server error."
+    "INTERNAL": "Server error.",
+    "UPSTREAM_ACTION_MISSING": "The deployed Apps Script does not have this feature yet. Paste the updated apps-script/Code.gs and deploy a new version."
   },
   "dashboard": {
     "title": "Dashboard",
@@ -256,5 +257,50 @@
     "loaHint": "Bias ± 1.96 SD, assuming the differences are roughly normal",
     "range": "Reference range",
     "rangeHint": "A narrow range flatters R² and predicts nothing outside it"
+  },
+  "calibration": {
+    "modelLabel": "Model",
+    "model": {
+      "linear": "Linear",
+      "poly2": "Quadratic"
+    },
+    "includeLoose": "Include pairs up to an hour apart",
+    "untitled": "untitled",
+    "noPoints": "No calibration points.",
+    "adcAxis": "Raw ADC",
+    "moistureAxis": "Reference moisture (%)",
+    "measured": "Measured",
+    "predicted": "Predicted",
+    "residualAxis": "Residual (%)",
+    "blockedTooFew": "Not enough points to fit: {have} of {need}.",
+    "blockedTooFewWhy": "Below eight points a fit cannot be defended. Two points define a line exactly and say nothing about whether the relationship is linear. Enter more paired PMS-714 readings, then come back.",
+    "blockedFitFailed": "The points cannot produce a fit.",
+    "blockedFitFailedWhy": "Every raw ADC value is the same, so there is no relationship to fit. Take readings across a range of soil wetness.",
+    "narrowRangeTitle": "This fit covers too narrow a range to trust",
+    "narrowRangeBody": "The reference readings span only {span} percentage points ({min}% to {max}%), against a recommended {need}. R² reads {r2}, which looks excellent and means very little here — a tight cluster fits a line beautifully while predicting nothing outside it. Take readings on drier and wetter soil before relying on these constants.",
+    "fewPointsPoly2": "A quadratic has three parameters. With this few points it will describe the noise as readily as the relationship.",
+    "fitTitle": "Fit",
+    "fitSummary": "n = {n}, R² = {r2}, RMSE = {rmse} %, range {span} pp",
+    "residualTitle": "Residuals",
+    "residualNote": "Scatter with no pattern means the model fits. An arch — negative at both ends, positive in the middle — means the relationship is curved and R² cannot see it.",
+    "firmwareTitle": "Firmware constants",
+    "firmwareNote": "Paste into the sketch. Never retype a coefficient by hand.",
+    "saveTitle": "Save this fit",
+    "saveNote": "Saved runs are append-only, so you can always say which constants produced which dataset.",
+    "runName": "Name",
+    "runNamePlaceholder": "August field set",
+    "runNotes": "Notes",
+    "saveRun": "Save run",
+    "saved": "Saved to Calibration_Runs.",
+    "historyTitle": "Saved runs",
+    "historyEmpty": "No saved runs yet.",
+    "compareRun": "Compare {name}",
+    "compareTitle": "Side by side",
+    "colCompare": "Compare",
+    "colName": "Name",
+    "colCreated": "Created",
+    "colModel": "Model",
+    "colRange": "Range (pp)",
+    "narrowRangeShort": "Narrow range — treat with caution."
   }
 }

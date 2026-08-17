@@ -4,6 +4,7 @@ import {
   buildChartRows,
   hasAnyValue,
   longestGapSeconds,
+  niceDomain,
   rangeFromIso,
   snapshot,
   valueDomain,
@@ -287,5 +288,57 @@ describe('rangeFromIso', () => {
     expect(rangeFromIso('24h', now)).toBe('2026-08-16T12:00:00.000Z');
     expect(rangeFromIso('7d', now)).toBe('2026-08-10T12:00:00.000Z');
     expect(rangeFromIso('30d', now)).toBe('2026-07-18T12:00:00.000Z');
+  });
+});
+
+describe('niceDomain', () => {
+  it('snaps to round numbers and evenly spaced ticks', () => {
+    // Deriving ticks from a raw data domain gave 0.8 / 0.5 / 0.1 / -0.4.
+    const result = niceDomain(-0.78, 0.82, 5);
+    expect(result?.domain).toEqual([-1, 1]);
+    expect(result?.ticks).toEqual([-1, -0.5, 0, 0.5, 1]);
+  });
+
+  it('always contains the data it was given', () => {
+    for (const [min, max] of [
+      [-0.199, 3.332],
+      [21, 46.3],
+      [0, 554],
+      [28.4, 29.9],
+    ] as const) {
+      const result = niceDomain(min, max);
+      expect(result?.domain[0]).toBeLessThanOrEqual(min);
+      expect(result?.domain[1]).toBeGreaterThanOrEqual(max);
+    }
+  });
+
+  it('spaces ticks evenly', () => {
+    const ticks = niceDomain(-0.199, 3.332)?.ticks ?? [];
+    expect(ticks.length).toBeGreaterThan(2);
+    const gaps = ticks.slice(1).map((t, i) => t - (ticks[i] ?? 0));
+    for (const gap of gaps) {
+      expect(gap).toBeCloseTo(gaps[0] ?? 0, 8);
+    }
+  });
+
+  it('does not emit floating point noise in the labels', () => {
+    // 0.1 steps accumulate binary error; 0.30000000000000004 on an axis reads
+    // as a bug.
+    const ticks = niceDomain(0, 0.5, 5)?.ticks ?? [];
+    for (const tick of ticks) {
+      expect(String(tick).length).toBeLessThan(6);
+    }
+  });
+
+  it('handles a flat series without collapsing', () => {
+    const result = niceDomain(29.6, 29.6);
+    expect(result).not.toBeNull();
+    expect(result?.domain[0]).toBeLessThan(29.6);
+    expect(result?.domain[1]).toBeGreaterThan(29.6);
+  });
+
+  it('returns null for non-finite input rather than an invented axis', () => {
+    expect(niceDomain(Number.NaN, 1)).toBeNull();
+    expect(niceDomain(0, Number.POSITIVE_INFINITY)).toBeNull();
   });
 });

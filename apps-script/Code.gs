@@ -71,6 +71,7 @@ function config_() {
 
 var TAB_ESP = 'ESP_Data';
 var TAB_REF = 'Reference_Readings';
+var TAB_CAL = 'Calibration_Runs';
 
 var HEADERS_ESP = [
   'Timestamp',
@@ -104,6 +105,22 @@ var HEADERS_REF = [
   'Notes'
 ];
 
+/* Saved calibration fits. History matters: the student has to be able to say
+   which fit produced which dataset when the examiner asks. */
+var HEADERS_CAL = [
+  'Created',
+  'Name',
+  'Metric',
+  'Model',
+  'Coefficients',
+  'n',
+  'R2',
+  'RMSE',
+  'Range covered',
+  'Point ids',
+  'Notes'
+];
+
 /* ===========================================================================
    ENTRY POINTS
    =========================================================================*/
@@ -120,6 +137,7 @@ function route(e) {
       case 'list':      return listRows(p);
       case 'locations': return listLocations(p);
       case 'appendref': return appendReference(p);
+      case 'calibration': return calibration(p);
       case 'health':    return health(p);
       default:          return textOut('ERROR: unknown action ' + action);
     }
@@ -256,6 +274,75 @@ function appendReference(p) {
   return jsonOut({ ok: true });
 }
 
+/* ===========================================================================
+   CALIBRATION RUNS  -  saved fits, token required
+   ---------------------------------------------------------------------------
+   Two sub-actions, matching the style of the read handlers above:
+     ?action=calibration&sub=list&token=...
+     ?action=calibration&sub=append&name=...&metric=...&model=...&token=...
+
+   Rows are append-only. A fit is a record of what was believed at a point in
+   time, so editing one in place would destroy the history the student needs in
+   order to say which constants produced which dataset.
+   =========================================================================*/
+function calibration(p) {
+  if (!checkToken(p)) return jsonOut({ error: 'unauthorised' });
+
+  var sub = p.sub || 'list';
+  if (sub === 'append') return appendCalibration(p);
+  if (sub === 'list')   return listCalibration(p);
+
+  return jsonOut({ error: 'unknown calibration sub-action: ' + sub });
+}
+
+function listCalibration(p) {
+  var sheet = getSheet(TAB_CAL, HEADERS_CAL);
+  var lastRow = sheet.getLastRow();
+  if (lastRow < 2) return jsonOut({ tab: TAB_CAL, count: 0, rows: [] });
+
+  var limit = Math.min(parseInt(p.limit || '500', 10) || 500, 5000);
+  var startRow = Math.max(2, lastRow - limit + 1);
+  var numRows = lastRow - startRow + 1;
+  var values = sheet.getRange(startRow, 1, numRows, HEADERS_CAL.length).getValues();
+
+  var rows = [];
+  for (var i = 0; i < values.length; i++) {
+    var v = values[i];
+    var obj = { id: String(startRow + i) };
+    for (var c = 0; c < HEADERS_CAL.length; c++) {
+      obj[keyFor(HEADERS_CAL[c])] = cellOrNull(v[c]);
+    }
+    rows.push(obj);
+  }
+
+  /* Newest first: the most recent fit is the one being used. */
+  rows.reverse();
+
+  return jsonOut({ tab: TAB_CAL, count: rows.length, rows: rows });
+}
+
+function appendCalibration(p) {
+  var sheet = getSheet(TAB_CAL, HEADERS_CAL);
+
+  /* Coefficients and point ids arrive as JSON arrays and are stored verbatim,
+     so the exact numbers that were pasted into the firmware stay recoverable. */
+  sheet.appendRow([
+    new Date(),
+    p.name         || '',
+    p.metric       || '',
+    p.model        || '',
+    p.coefficients || '[]',
+    numOrBlank(p.n),
+    numOrBlank(p.r2),
+    numOrBlank(p.rmse),
+    numOrBlank(p.range),
+    p.pointids     || '[]',
+    p.notes        || ''
+  ]);
+
+  return jsonOut({ ok: true });
+}
+
 function health(p) {
   if (!checkToken(p)) return jsonOut({ error: 'unauthorised' });
 
@@ -338,6 +425,9 @@ function setupSheets() {
 
   var ref = ss.getSheetByName(TAB_REF) || ss.insertSheet(TAB_REF);
   writeHeader(ref, HEADERS_REF);
+
+  var cal = ss.getSheetByName(TAB_CAL) || ss.insertSheet(TAB_CAL);
+  writeHeader(cal, HEADERS_CAL);
 }
 
 function textOut(s) {

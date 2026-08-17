@@ -1,8 +1,10 @@
 import { getTranslations, setRequestLocale } from 'next-intl/server';
+import { Suspense } from 'react';
+import { CalibrationView } from '@/components/calibration/calibration-view';
 import { PageHeader } from '@/components/shell/page-header';
-import { Card, CardContent } from '@/components/ui/card';
+import { Skeleton } from '@/components/ui/skeleton';
 
-export default async function Page({
+export default async function CalibrationPage({
   params,
 }: {
   params: Promise<{ locale: string }>;
@@ -18,11 +20,17 @@ export default async function Page({
         title={t('calibration.title')}
         subtitle={t('calibration.subtitle')}
       />
-      <Card>
-        <CardContent>
-          <p className="text-sm text-text-muted">{t('pending')}</p>
-        </CardContent>
-      </Card>
+      {/* Reads the query string, so the static export needs a boundary here. */}
+      <Suspense
+        fallback={
+          <div className="flex flex-col gap-4">
+            <Skeleton className="h-10 w-64" />
+            <Skeleton className="h-96 w-full" />
+          </div>
+        }
+      >
+        <CalibrationView />
+      </Suspense>
     </>
   );
 }

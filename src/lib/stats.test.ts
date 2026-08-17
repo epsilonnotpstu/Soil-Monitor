@@ -9,6 +9,8 @@ import {
   poly2Fit,
   referenceRange,
   sampleStandardDeviation,
+  comparisonFitPoints,
+  type FitPoint,
   type PairedSample,
 } from './stats';
 
@@ -18,6 +20,9 @@ import {
  */
 const pair = (reference: number, node: number, id?: string): PairedSample =>
   id === undefined ? { reference, node } : { reference, node, id };
+
+/** A fit point in predictor/response terms, for linearFit and poly2Fit. */
+const fp = (x: number, y: number): FitPoint => ({ x, y });
 
 describe('mean and standard deviation', () => {
   it('computes the mean', () => {
@@ -81,8 +86,9 @@ describe('pearson correlation', () => {
     const r = pearson(samples) ?? 0;
     // For simple linear regression these are equivalent; computing r² from
     // residuals independently is a check that both routes agree.
-    expect(r * r).toBeCloseTo(linearFit(samples)?.r2 ?? 0, 10);
-    expect(linearFit(samples)?.r2).toBeCloseTo(0.88408163265, 10);
+    const points = comparisonFitPoints(samples);
+    expect(r * r).toBeCloseTo(linearFit(points)?.r2 ?? 0, 10);
+    expect(linearFit(points)?.r2).toBeCloseTo(0.88408163265, 10);
   });
 
   it('is null, not zero, when one variable never varies', () => {
@@ -99,7 +105,7 @@ describe('pearson correlation', () => {
 
 describe('linear fit', () => {
   it('recovers an exact line', () => {
-    const fit = linearFit([pair(0, 1), pair(1, 3), pair(2, 5), pair(3, 7)]);
+    const fit = linearFit([fp(0, 1), fp(1, 3), fp(2, 5), fp(3, 7)]);
     expect(fit?.slope).toBeCloseTo(2, 10);
     expect(fit?.intercept).toBeCloseTo(1, 10);
     expect(fit?.r2).toBeCloseTo(1, 10);
@@ -107,44 +113,33 @@ describe('linear fit', () => {
   });
 
   it('stores coefficients highest order first', () => {
-    const fit = linearFit([pair(0, 1), pair(1, 3)]);
+    const fit = linearFit([fp(0, 1), fp(1, 3)]);
     expect(fit?.coefficients).toEqual([2, 1]);
   });
 
   it('predicts from the fitted line', () => {
-    const fit = linearFit([pair(0, 1), pair(1, 3), pair(2, 5)]);
+    const fit = linearFit([fp(0, 1), fp(1, 3), fp(2, 5)]);
     expect(fit?.predict(10)).toBeCloseTo(21, 10);
   });
 
   it('handles a realistic ADC-to-moisture inverse relationship', () => {
     // The calibration direction: raw ADC is the predictor and moisture the
     // response. Wetter soil conducts better, so moisture falls as ADC rises.
-    const fit = linearFit([
-      pair(300, 45),
-      pair(400, 38),
-      pair(500, 31),
-      pair(600, 24),
-    ]);
+    const fit = linearFit([fp(300, 45), fp(400, 38), fp(500, 31), fp(600, 24)]);
     expect(fit?.slope).toBeCloseTo(-0.07, 10);
     expect(fit?.r2).toBeCloseTo(1, 10);
   });
 
   it('returns null when every x is identical', () => {
-    expect(linearFit([pair(5, 1), pair(5, 2), pair(5, 3)])).toBeNull();
+    expect(linearFit([fp(5, 1), fp(5, 2), fp(5, 3)])).toBeNull();
   });
 
   it('returns null below two pairs', () => {
-    expect(linearFit([pair(1, 1)])).toBeNull();
+    expect(linearFit([fp(1, 1)])).toBeNull();
   });
 
   it('reports r-squared below 1 for scattered data', () => {
-    const fit = linearFit([
-      pair(1, 2),
-      pair(2, 3),
-      pair(3, 5),
-      pair(4, 4),
-      pair(5, 6),
-    ]);
+    const fit = linearFit([fp(1, 2), fp(2, 3), fp(3, 5), fp(4, 4), fp(5, 6)]);
     expect(fit?.r2).toBeGreaterThan(0.7);
     expect(fit?.r2).toBeLessThan(1);
   });
@@ -154,7 +149,7 @@ describe('quadratic fit', () => {
   it('recovers an exact parabola', () => {
     // y = 2x² - 3x + 1
     const samples = [-2, -1, 0, 1, 2, 3].map((x) =>
-      pair(x, 2 * x * x - 3 * x + 1),
+      fp(x, 2 * x * x - 3 * x + 1),
     );
     const fit = poly2Fit(samples);
     expect(fit?.coefficients[0]).toBeCloseTo(2, 8);
@@ -167,7 +162,7 @@ describe('quadratic fit', () => {
     // Centring matters: uncentred, x⁴ reaches 1e11 here and the normal
     // equations become too ill-conditioned to solve reliably.
     const samples = [450, 500, 550, 600, 650, 700].map((x) =>
-      pair(x, 0.0002 * x * x - 0.34 * x + 180),
+      fp(x, 0.0002 * x * x - 0.34 * x + 180),
     );
     const fit = poly2Fit(samples);
     expect(fit?.coefficients[0]).toBeCloseTo(0.0002, 8);
@@ -177,7 +172,7 @@ describe('quadratic fit', () => {
 
   it('predicts in original x units, not centred ones', () => {
     const samples = [450, 500, 550, 600, 650].map((x) =>
-      pair(x, 0.0002 * x * x - 0.34 * x + 180),
+      fp(x, 0.0002 * x * x - 0.34 * x + 180),
     );
     const fit = poly2Fit(samples);
     expect(fit?.predict(500)).toBeCloseTo(
@@ -187,11 +182,11 @@ describe('quadratic fit', () => {
   });
 
   it('needs at least three pairs', () => {
-    expect(poly2Fit([pair(1, 1), pair(2, 2)])).toBeNull();
+    expect(poly2Fit([fp(1, 1), fp(2, 2)])).toBeNull();
   });
 
   it('returns null for a degenerate system', () => {
-    expect(poly2Fit([pair(5, 1), pair(5, 2), pair(5, 3)])).toBeNull();
+    expect(poly2Fit([fp(5, 1), fp(5, 2), fp(5, 3)])).toBeNull();
   });
 });
 
