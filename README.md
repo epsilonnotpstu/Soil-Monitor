@@ -85,6 +85,9 @@ a refactor:
 
 ## Documentation
 
+- **[CONTEXT.md](docs/CONTEXT.md) — start here.** The full project handoff: what
+  this is for, the decisions everything follows from, the traps, and what is
+  still outstanding
 - [SETUP.md](docs/SETUP.md) — install, commands, layout, and the two conventions
   that will bite you
 - [ASSUMPTIONS.md](docs/ASSUMPTIONS.md) — every constant, threshold and
