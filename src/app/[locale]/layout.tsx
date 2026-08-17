@@ -3,6 +3,7 @@ import { Inter, JetBrains_Mono, Noto_Sans_Bengali } from 'next/font/google';
 import { hasLocale, NextIntlClientProvider } from 'next-intl';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { notFound } from 'next/navigation';
+import { NativeProvider } from '@/components/providers/native-provider';
 import { QueryProvider } from '@/components/providers/query-provider';
 import { SettingsProvider } from '@/components/providers/settings-provider';
 import { ThemeProvider } from '@/components/theme/theme-provider';
@@ -97,7 +98,9 @@ export default async function LocaleLayout({
         <NextIntlClientProvider>
           <ThemeProvider>
             <SettingsProvider>
-              <QueryProvider>{children}</QueryProvider>
+              <QueryProvider>
+                <NativeProvider>{children}</NativeProvider>
+              </QueryProvider>
             </SettingsProvider>
           </ThemeProvider>
         </NextIntlClientProvider>

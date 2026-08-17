@@ -391,7 +391,9 @@
     "missing": "No reading",
     "detailTitle": "Row {id}",
     "rowCount": "Showing {shown} of {total} rows",
-    "exportNote": "Exports honour these filters and always include hidden columns."
+    "exportNote": "Exports honour these filters and always include hidden columns.",
+    "exportTitle": "Mrittika export",
+    "exportFailed": "Could not save the file."
   },
   "figure": {
     "export": "Export figure",
@@ -399,5 +401,10 @@
     "svg": "SVG",
     "notReady": "The chart is not ready yet.",
     "failed": "Could not export the figure."
+  },
+  "offline": {
+    "offlineWithCache": "No connection. Showing the last data fetched {age} ago — it is not live.",
+    "offlineNoCache": "No connection, and nothing cached yet.",
+    "apiBaseMissing": "This build has no API address. NEXT_PUBLIC_API_BASE was empty when it was built, so it cannot reach the server. Rebuild with the deployed Vercel URL."
   }
 }

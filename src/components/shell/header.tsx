@@ -14,7 +14,8 @@ export function Header() {
   const tApp = useTranslations('app');
 
   return (
-    <header className="sticky top-0 z-30 flex items-center gap-3 border-b border-border bg-surface/95 px-4 py-3 backdrop-blur-sm supports-[backdrop-filter]:bg-surface/80">
+    /* The top padding clears the status bar on a notched device. */
+    <header className="sticky top-0 z-30 flex items-center gap-3 border-b border-border bg-surface/95 px-4 py-3 pt-[max(0.75rem,env(safe-area-inset-top))] backdrop-blur-sm supports-[backdrop-filter]:bg-surface/80">
       <div className="min-w-0 lg:hidden">
         <p className="truncate text-sm font-semibold">{tApp('name')}</p>
       </div>

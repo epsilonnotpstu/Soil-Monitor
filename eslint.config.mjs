@@ -12,6 +12,9 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // The Capacitor Android project is generated: its Java, Gradle and bundled
+    // web assets are not ours to lint.
+    "android/**",
   ]),
 ]);
 

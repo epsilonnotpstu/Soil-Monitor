@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Mrittika</string>
+    <string name="title_activity_main">Mrittika</string>
+    <string name="package_name">bd.edu.pstu.mrittika</string>
+    <string name="custom_url_scheme">bd.edu.pstu.mrittika</string>
+</resources>

@@ -1,6 +1,8 @@
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { BottomTabs } from '@/components/shell/bottom-tabs';
 import { Header } from '@/components/shell/header';
+import { OfflineBanner } from '@/components/shell/offline-banner';
+import { PullToRefresh } from '@/components/shell/pull-to-refresh';
 import { Sidebar } from '@/components/shell/sidebar';
 import { routing } from '@/i18n/routing';
 
@@ -32,11 +34,18 @@ export default async function DashboardLayout({
           {t('skipToContent')}
         </a>
 
+        {/*
+          The banner sits above the header so an offline or misconfigured state
+          is the first thing read, not something noticed after the numbers.
+        */}
+        <OfflineBanner />
         <Header />
 
-        <main id="main" className="flex-1 px-4 py-6 lg:px-8 lg:py-8">
-          {children}
-        </main>
+        <PullToRefresh>
+          <main id="main" className="flex-1 px-4 py-6 lg:px-8 lg:py-8">
+            {children}
+          </main>
+        </PullToRefresh>
 
         <BottomTabs />
       </div>

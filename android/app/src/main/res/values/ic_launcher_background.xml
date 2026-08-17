@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Deep field green, matching the accent colour in the interface. -->
+    <color name="ic_launcher_background">#4A6B4F</color>
+</resources>

@@ -56,3 +56,6 @@ next-env.d.ts
 # Tooling
 /coverage
 /.vitest
+
+# Android signing — never commit
+android/keystore.properties

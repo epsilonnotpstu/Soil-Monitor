@@ -28,6 +28,8 @@ import { useFormat } from '@/hooks/use-format';
 import { useLocations, useReadings } from '@/hooks/use-readings';
 import { useReferenceReadings } from '@/hooks/use-reference';
 import { API_BASE } from '@/lib/api-client';
+import { isNative } from '@/lib/native';
+import { saveAndShare } from '@/lib/native-download';
 import {
   espColumns,
   referenceColumns,
@@ -68,6 +70,7 @@ export function RecordsView() {
       ),
   );
   const [selected, setSelected] = useState<AnyRow | null>(null);
+  const [downloadError, setDownloadError] = useState<string | null>(null);
 
   const espQuery = useReadings({ range, location, paused: true });
   const referenceQuery = useReferenceReadings(location);
@@ -197,23 +200,44 @@ export function RecordsView() {
         </DropdownMenu>
 
         {/*
-          A plain link, not a fetch-and-blob: the browser handles the download,
-          the Content-Disposition filename is honoured, and nothing has to be
-          held in memory.
+          On the web a plain link is best: the browser streams the response,
+          honours the Content-Disposition filename, and nothing is held in
+          memory. Inside the Android WebView that same link silently does
+          nothing — there is no download manager behind it — so the tap is
+          intercepted and routed through Filesystem plus the share sheet.
         */}
-        <Button variant="outline" asChild>
-          <a href={exportUrl('csv')} download>
-            <Download aria-hidden />
-            CSV
-          </a>
-        </Button>
-        <Button variant="outline" asChild>
-          <a href={exportUrl('xlsx')} download>
-            <Download aria-hidden />
-            XLSX
-          </a>
-        </Button>
+        {(['csv', 'xlsx'] as const).map((kind) => (
+          <Button key={kind} variant="outline" asChild>
+            <a
+              href={exportUrl(kind)}
+              download
+              onClick={(event) => {
+                if (!isNative()) return;
+                event.preventDefault();
+                setDownloadError(null);
+                void saveAndShare(
+                  exportUrl(kind),
+                  `mrittika-${dataset}.${kind}`,
+                  t('exportTitle'),
+                ).then((result) => {
+                  if (result.status === 'failed') {
+                    setDownloadError(t('exportFailed'));
+                  }
+                });
+              }}
+            >
+              <Download aria-hidden />
+              {kind.toUpperCase()}
+            </a>
+          </Button>
+        ))}
       </div>
+
+      {downloadError && (
+        <p className="text-xs text-danger" role="alert">
+          {downloadError}
+        </p>
+      )}
 
       <p className="text-xs text-text-muted">
         {t('rowCount', {

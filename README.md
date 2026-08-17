@@ -105,5 +105,5 @@ a refactor:
 | 4 · Calibration workshop | Done — fit, residuals, firmware constants, saved runs |
 | 5 · Analysis | Done — quality, diurnal, correlation, lag, salinity, outliers |
 | 6 · Records and export | Done — virtualised table, CSV/XLSX with assumptions sheet, figure export |
-| 7 · Android | Planned |
+| 7 · Android | Done — Capacitor project, offline cache, share-sheet export, debug APK builds |
 | 8 · Polish | Planned |

@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <!--
+    Adaptive-icon foreground. The mark sits inside the 66% safe zone, because
+    Android may mask the outer third into a circle, a squircle or a rounded
+    square depending on the launcher.
+  -->
+  <g transform="translate(512 512) scale(0.60) translate(-512 -512)">
+    <rect x="0" y="0" width="1024" height="360" fill="#FAF9F7"/>
+    <rect x="0" y="360" width="1024" height="150" fill="#8FAE93"/>
+    <rect x="0" y="510" width="1024" height="180" fill="#FAF9F7"/>
+    <rect x="0" y="690" width="1024" height="334" fill="#8FAE93"/>
+    <rect x="484" y="250" width="56" height="470" rx="28" fill="#1C1B19"/>
+    <rect x="452" y="640" width="26" height="150" rx="13" fill="#1C1B19"/>
+    <rect x="546" y="640" width="26" height="150" rx="13" fill="#1C1B19"/>
+    <circle cx="512" cy="250" r="86" fill="#2E6F9E"/>
+  </g>
+</svg>
