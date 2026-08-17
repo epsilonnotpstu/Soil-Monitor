@@ -31,9 +31,11 @@ export function CardHeader({
   );
 }
 
-export function CardTitle({ className, ...props }: React.ComponentProps<'h3'>) {
+export function CardTitle({ className, ...props }: React.ComponentProps<'h2'>) {
   return (
-    <h3
+    // h2, not h3: a card sits directly under the page's h1, and skipping a
+    // level breaks the document outline screen readers navigate by.
+    <h2
       data-slot="card-title"
       className={cn('text-sm font-semibold text-text', className)}
       {...props}

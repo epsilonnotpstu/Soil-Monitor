@@ -1,6 +1,7 @@
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { Suspense } from 'react';
 import { RecordsView } from '@/components/records/records-view';
+import { ErrorBoundary } from '@/components/ui/error-boundary';
 import { PageHeader } from '@/components/shell/page-header';
 import { Skeleton } from '@/components/ui/skeleton';
 
@@ -19,7 +20,9 @@ export default async function RecordsPage({
       <PageHeader title={t('records.title')} subtitle={t('records.subtitle')} />
       {/* Reads the query string, so the static export needs a boundary here. */}
       <Suspense fallback={<Skeleton className="h-96 w-full" />}>
-        <RecordsView />
+        <ErrorBoundary>
+          <RecordsView />
+        </ErrorBoundary>
       </Suspense>
     </>
   );

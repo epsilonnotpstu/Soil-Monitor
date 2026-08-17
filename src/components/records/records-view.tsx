@@ -288,7 +288,7 @@ export function RecordsView() {
                     <dd
                       className={
                         value === null
-                          ? 'text-sm text-text-muted/60'
+                          ? 'text-sm text-text-muted'
                           : 'numeric text-sm'
                       }
                     >

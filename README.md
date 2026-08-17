@@ -106,4 +106,4 @@ a refactor:
 | 5 · Analysis | Done — quality, diurnal, correlation, lag, salinity, outliers |
 | 6 · Records and export | Done — virtualised table, CSV/XLSX with assumptions sheet, figure export |
 | 7 · Android | Done — Capacitor project, offline cache, share-sheet export, debug APK builds |
-| 8 · Polish | Planned |
+| 8 · Polish | Done — error boundaries, keyboard nav, Lighthouse 96 perf / 100 a11y |

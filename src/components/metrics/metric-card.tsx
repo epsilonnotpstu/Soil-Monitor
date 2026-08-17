@@ -84,9 +84,9 @@ export function MetricCard({
             style={{ backgroundColor: `var(${metric.hue})` }}
             aria-hidden
           />
-          <h3 className="text-sm text-text-muted">
+          <h2 className="text-sm text-text-muted">
             {t(`${metric.i18nKey}.label`)}
-          </h3>
+          </h2>
         </div>
 
         <div className="flex items-end justify-between gap-3">
@@ -95,7 +95,7 @@ export function MetricCard({
               <span
                 className={cn(
                   'numeric text-2xl leading-none',
-                  !hasValue && 'text-text-muted/50',
+                  !hasValue && 'text-text-muted',
                   isStale && hasValue && 'text-text-muted',
                 )}
               >

@@ -28,11 +28,17 @@ const THIN_N = 30;
 
 function cellBackground(r: number | null): string {
   if (r === null) return 'transparent';
-  // A single hue by sign, opacity by strength: a rainbow scale would invent
-  // meaning in the middle of the range.
+  /*
+   * A single hue by sign, opacity by strength: a rainbow scale would invent
+   * meaning in the middle of the range.
+   *
+   * Capped at 30%. At 55% the strongest cells reached a saturated blue that
+   * dropped the label on top of them to a 2:1 contrast ratio — the number
+   * became unreadable exactly where the correlation was most interesting.
+   */
   const magnitude = Math.min(1, Math.abs(r));
   const hue = r >= 0 ? 'var(--moisture)' : 'var(--temperature)';
-  return `color-mix(in srgb, ${hue} ${Math.round(magnitude * 55)}%, transparent)`;
+  return `color-mix(in srgb, ${hue} ${Math.round(magnitude * 30)}%, transparent)`;
 }
 
 export function CorrelationGrid({
@@ -109,15 +115,17 @@ export function CorrelationGrid({
                       >
                         <span
                           className={cn(
-                            'numeric block',
-                            thin && 'text-text-muted/60',
+                            'numeric block text-text',
+                            // Thin cells are marked by style, not by dimming:
+                            // low-contrast text on a tinted cell is unreadable.
+                            thin && 'italic opacity-70',
                           )}
                         >
                           {cell?.r === null || cell === undefined
                             ? '—'
                             : format.reading(cell.r, 2)}
                         </span>
-                        <span className="numeric block text-[10px] text-text-muted">
+                        <span className="numeric block text-[10px] text-text opacity-75">
                           n={format.number(cell?.n ?? 0)}
                         </span>
                       </td>

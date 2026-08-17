@@ -109,7 +109,7 @@ export function StatsPanel({
           <dt className="min-w-0 text-sm text-text-muted">
             {row.label}
             {row.hint && (
-              <span className="mt-0.5 block text-xs text-text-muted/70">
+              <span className="mt-0.5 block text-xs text-text-muted">
                 {row.hint}
               </span>
             )}

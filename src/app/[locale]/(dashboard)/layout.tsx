@@ -24,15 +24,22 @@ export default async function DashboardLayout({
 
   return (
     <div className="flex min-h-dvh">
+      {/*
+        First in the DOM, so it is the first thing Tab reaches. Placed after the
+        sidebar it was the sixth stop, which meant a keyboard user had to tab
+        through every navigation link before being offered the chance to skip
+        them — the opposite of what the link is for.
+      */}
+      <a
+        href="#main"
+        className="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:m-2 focus:rounded-[var(--radius-control)] focus:border focus:border-border focus:bg-surface focus:px-3 focus:py-2 focus:text-sm"
+      >
+        {t('skipToContent')}
+      </a>
+
       <Sidebar />
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <a
-          href="#main"
-          className="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:m-2 focus:rounded-[var(--radius-control)] focus:border focus:border-border focus:bg-surface focus:px-3 focus:py-2 focus:text-sm"
-        >
-          {t('skipToContent')}
-        </a>
 
         {/*
           The banner sits above the header so an offline or misconfigured state

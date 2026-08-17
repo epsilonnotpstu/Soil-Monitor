@@ -1,6 +1,7 @@
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { Suspense } from 'react';
 import { DashboardView } from '@/components/dashboard/dashboard-view';
+import { ErrorBoundary } from '@/components/ui/error-boundary';
 import { PageHeader } from '@/components/shell/page-header';
 import { MetricCardSkeleton } from '@/components/ui/skeleton';
 
@@ -22,7 +23,9 @@ export default async function DashboardPage({
         the static export to prerender this route at build time.
       */}
       <Suspense fallback={<DashboardFallback />}>
-        <DashboardView />
+        <ErrorBoundary>
+          <DashboardView />
+        </ErrorBoundary>
       </Suspense>
     </>
   );

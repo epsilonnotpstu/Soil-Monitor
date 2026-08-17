@@ -84,50 +84,67 @@ export function RecordTable<T>({
 
   return (
     <div className="overflow-x-auto">
-      <div style={{ minWidth: `${columns.length * 130}px` }}>
-        <div
-          className="grid border-b border-border bg-surface text-xs text-text-muted"
-          style={{ gridTemplateColumns: template }}
-          role="row"
-        >
-          {columns.map((column) => {
-            const active = sort?.key === column.key;
-            return (
-              <span
-                key={column.key}
-                role="columnheader"
-                aria-sort={
-                  active
-                    ? sort.direction === 'asc'
-                      ? 'ascending'
-                      : 'descending'
-                    : 'none'
-                }
-                className="contents"
-              >
-                <button
-                  type="button"
-                  onClick={() => onSortChange(column.key)}
-                  className={cn(
-                    'flex items-center gap-1 px-3 py-2 text-left transition-colors hover:text-text',
-                    column.kind === 'number' && 'justify-end',
-                    active && 'text-text',
-                  )}
+      {/*
+        Explicit grid semantics. The rows carry role="row", which is only valid
+        inside a grid, table or rowgroup — without the wrapper they were
+        orphaned roles that assistive technology could not interpret.
+      */}
+      <div
+        role="grid"
+        aria-rowcount={rows.length}
+        aria-colcount={columns.length}
+        style={{ minWidth: `${columns.length * 130}px` }}
+      >
+        <div role="rowgroup">
+          <div
+            className="grid border-b border-border bg-surface text-xs text-text-muted"
+            style={{ gridTemplateColumns: template }}
+            role="row"
+          >
+            {columns.map((column) => {
+              const active = sort?.key === column.key;
+              return (
+                <span
+                  key={column.key}
+                  role="columnheader"
+                  aria-sort={
+                    active
+                      ? sort.direction === 'asc'
+                        ? 'ascending'
+                        : 'descending'
+                      : 'none'
+                  }
+                  className="contents"
                 >
-                  <span className="truncate">{column.header}</span>
-                  {active &&
-                    (sort.direction === 'asc' ? (
-                      <ArrowUp className="size-3 shrink-0" aria-hidden />
-                    ) : (
-                      <ArrowDown className="size-3 shrink-0" aria-hidden />
-                    ))}
-                </button>
-              </span>
-            );
-          })}
+                  <button
+                    type="button"
+                    onClick={() => onSortChange(column.key)}
+                    className={cn(
+                      'flex items-center gap-1 px-3 py-2 text-left transition-colors hover:text-text',
+                      column.kind === 'number' && 'justify-end',
+                      active && 'text-text',
+                    )}
+                  >
+                    <span className="truncate">{column.header}</span>
+                    {active &&
+                      (sort.direction === 'asc' ? (
+                        <ArrowUp className="size-3 shrink-0" aria-hidden />
+                      ) : (
+                        <ArrowDown className="size-3 shrink-0" aria-hidden />
+                      ))}
+                  </button>
+                </span>
+              );
+            })}
+          </div>
         </div>
 
-        <div ref={scrollRef} style={{ height }} className="overflow-y-auto">
+        <div
+          ref={scrollRef}
+          role="rowgroup"
+          style={{ height }}
+          className="overflow-y-auto"
+        >
           <div
             style={{
               height: `${virtualizer.getTotalSize()}px`,
@@ -154,18 +171,26 @@ export function RecordTable<T>({
                       onRowClick(row);
                     }
                   }}
-                  role="button"
+                  /*
+                   * role="row", not role="button": the cells inside carry
+                   * role="gridcell", which is only valid within a row. A row is
+                   * still focusable and still opens on Enter or Space, which is
+                   * the ARIA grid pattern.
+                   */
+                  role="row"
+                  aria-rowindex={virtualRow.index + 2}
                   tabIndex={0}
                 >
                   {columns.map((column) => (
                     <span
+                      role="gridcell"
                       key={column.key}
                       className={cn(
                         'flex items-center truncate px-3',
                         column.kind === 'number' && 'numeric justify-end',
                         column.kind === 'timestamp' && 'numeric text-xs',
                         column.kind === 'text' && 'text-text',
-                        column.get(row) === null && 'text-text-muted/60',
+                        column.get(row) === null && 'text-text-muted',
                       )}
                     >
                       {renderCell(column, row)}

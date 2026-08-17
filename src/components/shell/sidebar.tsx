@@ -45,7 +45,7 @@ export function Sidebar() {
         })}
       </ul>
 
-      <p className="px-4 pb-4 text-xs leading-relaxed text-text-muted/70">
+      <p className="px-4 pb-4 text-xs leading-relaxed text-text-muted">
         {tApp('institution')}
       </p>
     </nav>

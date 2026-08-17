@@ -99,7 +99,8 @@
     "UPSTREAM_MALFORMED": "Apps Script returned an unexpected response.",
     "NOT_CONFIGURED": "Apps Script is not configured.",
     "INTERNAL": "Server error.",
-    "UPSTREAM_ACTION_MISSING": "The deployed Apps Script does not have this feature yet. Paste the updated apps-script/Code.gs and deploy a new version."
+    "UPSTREAM_ACTION_MISSING": "The deployed Apps Script does not have this feature yet. Paste the updated apps-script/Code.gs and deploy a new version.",
+    "routeFailed": "This page could not be displayed. Reloading may help; if it does not, the details below identify the fault."
   },
   "dashboard": {
     "title": "Dashboard",

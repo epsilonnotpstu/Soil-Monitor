@@ -1,6 +1,7 @@
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { Suspense } from 'react';
 import { CompareView } from '@/components/compare/compare-view';
+import { ErrorBoundary } from '@/components/ui/error-boundary';
 import { PageHeader } from '@/components/shell/page-header';
 import { Skeleton } from '@/components/ui/skeleton';
 
@@ -26,7 +27,9 @@ export default async function ComparePage({
           </div>
         }
       >
-        <CompareView />
+        <ErrorBoundary>
+          <CompareView />
+        </ErrorBoundary>
       </Suspense>
     </>
   );

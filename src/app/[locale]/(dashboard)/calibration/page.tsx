@@ -1,6 +1,7 @@
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { Suspense } from 'react';
 import { CalibrationView } from '@/components/calibration/calibration-view';
+import { ErrorBoundary } from '@/components/ui/error-boundary';
 import { PageHeader } from '@/components/shell/page-header';
 import { Skeleton } from '@/components/ui/skeleton';
 
@@ -29,7 +30,9 @@ export default async function CalibrationPage({
           </div>
         }
       >
-        <CalibrationView />
+        <ErrorBoundary>
+          <CalibrationView />
+        </ErrorBoundary>
       </Suspense>
     </>
   );

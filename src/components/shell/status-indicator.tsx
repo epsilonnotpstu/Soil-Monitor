@@ -75,7 +75,7 @@ export function StatusIndicator({ className }: { className?: string }) {
       />
       <span className="text-xs text-text-muted">{label}</span>
       {detail && (
-        <span className="hidden text-xs text-text-muted/70 lg:inline">
+        <span className="hidden text-xs text-text-muted lg:inline">
           {detail}
         </span>
       )}
