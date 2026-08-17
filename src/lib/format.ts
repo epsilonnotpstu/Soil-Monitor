@@ -112,25 +112,23 @@ export function formatAge(ageSeconds: number, context: FormatContext): string {
   ).format(-value, unit);
 }
 
-/** A bare duration without "ago", for phrases like "5 minutes old". */
+/**
+ * A bare duration without "ago", for phrases like "5 minutes old".
+ *
+ * Built from NumberFormat's unit style rather than by stripping "ago" off a
+ * RelativeTimeFormat result: in English the whole phrase " hours ago" arrives as
+ * a single literal part, so removing it leaves a bare number and the sentence
+ * reads "the newest reading is 10 old".
+ */
 export function formatDuration(
   seconds: number,
   context: FormatContext,
 ): string {
   const { unit, value } = chooseRelativeUnit(seconds);
-  const parts = new Intl.RelativeTimeFormat(
+  return new Intl.NumberFormat(
     localeWithNumerals(context.tag, context.numerals),
-    { numeric: 'always', style: 'long' },
-  ).formatToParts(-Math.abs(value), unit);
-
-  // Drop the "ago" / "আগে" literal, keeping the quantity and its unit.
-  return parts
-    .filter(
-      (part, index) => !(part.type === 'literal' && index === parts.length - 1),
-    )
-    .map((part) => part.value)
-    .join('')
-    .trim();
+    { style: 'unit', unit, unitDisplay: 'long' },
+  ).format(Math.abs(value));
 }
 
 export function formatDateTime(

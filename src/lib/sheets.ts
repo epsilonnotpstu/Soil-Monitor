@@ -140,6 +140,19 @@ export async function callAppsScript<T = unknown>(
 
   const text = await response.text();
 
+  // The script's `route()` catches every thrown exception and its default
+  // branch answers with plain text `ERROR: <message>`, not JSON — verified
+  // against the deployment. Parsing that as malformed JSON would bury the real
+  // message, so it is surfaced as-is.
+  const plainError = /^\s*ERROR:\s*(.+)$/s.exec(text);
+  if (plainError) {
+    throw new UpstreamError(
+      'UPSTREAM_UNAVAILABLE',
+      `Apps Script reported: ${plainError[1]?.trim() ?? 'unknown error'}`,
+      { action },
+    );
+  }
+
   let body: unknown;
   try {
     body = JSON.parse(text);

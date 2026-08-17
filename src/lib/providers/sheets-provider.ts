@@ -91,14 +91,18 @@ export class SheetsProvider implements DataProvider {
   }
 
   async appendReferenceReading(input: ReferenceInput): Promise<void> {
+    // Parameter names are the deployed script's, not ours — see appendReference
+    // in apps-script/Code.gs. `pms714` and `ectemp` in particular do not follow
+    // the column names, and getting them wrong writes blanks into the sheet
+    // without any error, because numOrBlank turns an undefined into ''.
     await callAppsScript('appendref', {
       loc: input.location,
       sampletype: input.sample_type,
       depth: input.depth_cm ?? undefined,
-      moisture: input.pms_714_moisture ?? undefined,
+      pms714: input.pms_714_moisture ?? undefined,
       ec: input.pcd_431_ec_us_cm ?? undefined,
       tds: input.pcd_431_tds_ppm ?? undefined,
-      temp: input.pcd_431_temp_c ?? undefined,
+      ectemp: input.pcd_431_temp_c ?? undefined,
       salinity: input.salinity_meter_ppt ?? undefined,
       saltemp: input.salinity_meter_temp_c ?? undefined,
       observer: input.observer ?? undefined,

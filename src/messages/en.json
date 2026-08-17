@@ -102,8 +102,37 @@
   },
   "dashboard": {
     "title": "Dashboard",
-    "subtitle": "Latest readings and the last 24 hours",
-    "placeholder": "Live cards and charts arrive in the next phase."
+    "subtitle": "Latest readings and the selected window"
+  },
+  "card": {
+    "change": "Change since the previous reading",
+    "noDataInWindow": "No readings in the selected range."
+  },
+  "chart": {
+    "title": "Time series",
+    "empty": "No readings in the selected range.",
+    "seriesLabel": "Series shown",
+    "noDataInWindow": "No readings in the selected range.",
+    "showingAll": "{total} readings",
+    "decimated": "Showing {shown} of {total} readings. Peaks are preserved; analysis and export always use every reading.",
+    "multipleScales": "More than two units are shown. Only two axes are drawn — read exact values from the crosshair."
+  },
+  "range": {
+    "label": "Time range",
+    "hours": "{count} h",
+    "days": "{count} d"
+  },
+  "location": {
+    "label": "Location",
+    "all": "All locations"
+  },
+  "refresh": {
+    "label": "Auto refresh",
+    "nextIn": "{seconds} s",
+    "paused": "Paused",
+    "pause": "Pause auto refresh",
+    "resume": "Resume auto refresh",
+    "refreshNow": "Refresh now"
   },
   "pages": {
     "pending": "Not built yet.",

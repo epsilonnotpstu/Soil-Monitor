@@ -100,7 +100,7 @@ a refactor:
 | Phase | State |
 |---|---|
 | 1 · Foundation | Done — i18n, design tokens, shell, health route, domain modules |
-| 2 · Live dashboard | Next |
+| 2 · Live dashboard | Done — live metric cards, staleness, time-series chart, gap rendering |
 | 3 · Reference entry and comparison | Planned |
 | 4 · Calibration workshop | Planned |
 | 5 · Analysis | Planned |

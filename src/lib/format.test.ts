@@ -4,6 +4,7 @@ import {
   EM_DASH,
   formatDateTime,
   formatDelta,
+  formatDuration,
   formatNumber,
   formatReading,
   localeWithNumerals,
@@ -65,6 +66,26 @@ describe('deltas', () => {
 
   it('shows no sign for no change', () => {
     expect(formatDelta(0, 1, en)).toBe('0.0');
+  });
+});
+
+describe('formatDuration', () => {
+  it('keeps the unit word, so a sentence reads correctly', () => {
+    // Regression: stripping "ago" off a RelativeTimeFormat result removed the
+    // whole " hours ago" literal, producing "the newest reading is 10 old".
+    expect(formatDuration(36_000, en)).toBe('10 hours');
+    expect(formatDuration(120, en)).toBe('2 minutes');
+    expect(formatDuration(45, en)).toBe('45 seconds');
+    expect(formatDuration(172_800, en)).toBe('2 days');
+  });
+
+  it('carries no "ago", which the caller supplies in its own sentence', () => {
+    expect(formatDuration(36_000, en)).not.toContain('ago');
+  });
+
+  it('localises the unit into Bengali', () => {
+    expect(formatDuration(36_000, bnWestern)).not.toBe('10 hours');
+    expect(formatDuration(36_000, bnWestern)).toMatch(/10/);
   });
 });
 

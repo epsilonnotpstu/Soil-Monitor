@@ -273,6 +273,30 @@ export function listResponseSchema<T extends z.ZodTypeAny>(row: T) {
 }
 
 export const espListResponseSchema = listResponseSchema(espReadingSchema);
+
+/** What GET /api/readings returns to our own client. */
+export const readingsResponseSchema = z.object({
+  count: z.number(),
+  rows: z.array(espReadingSchema),
+});
+
+export type ReadingsResponse = z.infer<typeof readingsResponseSchema>;
+
+/** What GET /api/readings/latest returns: newest record per location. */
+export const latestResponseSchema = z.object({
+  rows: z.array(espReadingSchema),
+  /** How far back the window reached, so the client can say what it means. */
+  scannedRows: z.number(),
+});
+
+export type LatestResponse = z.infer<typeof latestResponseSchema>;
+
+/** What GET /api/locations returns. */
+export const locationsApiResponseSchema = z.object({
+  locations: z.array(locationSchema),
+});
+
+export type LocationsResponse = z.infer<typeof locationsApiResponseSchema>;
 export const referenceListResponseSchema = listResponseSchema(
   referenceReadingSchema,
 );

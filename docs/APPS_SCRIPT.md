@@ -22,6 +22,7 @@ machine-readable code:
 |---|---|---|
 | Body contains `error: unauthorised` | `UNAUTHORISED` | 401 |
 | Body contains any other `error` | `UPSTREAM_UNAVAILABLE` | 503 |
+| Plain-text body starting `ERROR:` | `UPSTREAM_UNAVAILABLE` | 503 |
 | No response within 10 s | `UPSTREAM_TIMEOUT` | 503 |
 | Non-JSON body (usually a Google sign-in page) | `UPSTREAM_MALFORMED` | 502 |
 | Deployment returns non-200 | `UPSTREAM_UNAVAILABLE` | 503 |
@@ -30,6 +31,13 @@ machine-readable code:
 A non-JSON HTML body almost always means the deployment's access is not set to
 **Anyone with the link**. The error message says so explicitly rather than
 reporting a parse failure.
+
+**There are two error conventions, not one.** `route()` catches every thrown
+exception and its default branch answers with `textOut('ERROR: ' + message)` —
+plain text, not JSON. Verified live: `?action=calibration` currently returns
+`ERROR: unknown action calibration`. Only the token check uses the JSON
+`{"error":"unauthorised"}` form. `src/lib/sheets.ts` handles both, and surfaces
+the plain-text message rather than reporting it as malformed JSON.
 
 ## Existing endpoints (consume, do not rebuild)
 
@@ -71,10 +79,9 @@ The script derives JSON keys from sheet headers: lowercase, drop `(`, `)` and
 
 Every row also carries `id`, the sheet row number as a string.
 
-### Reference_Readings — DERIVED, NOT YET VERIFIED
+### Reference_Readings — VERIFIED against `apps-script/Code.gs`
 
-These keys are the transform applied by hand to the documented headers. They are
-**reconciled against a real response before anything depends on them**.
+Confirmed by applying the script's own `keyFor()` to `HEADERS_REF`.
 
 | Column | Header | Derived key |
 |---|---|---|
@@ -89,9 +96,35 @@ These keys are the transform applied by hand to the documented headers. They are
 | K | Observer | `observer` |
 | L | Notes | `notes` |
 
-> **Open item.** Call `?action=list&tab=reference&limit=1&token=…` once and
-> compare. If a key differs, fix `referenceReadingSchema` in `src/lib/schemas.ts`
-> — that is the only place it appears.
+### `appendref` parameter names — these do NOT match the column names
+
+The write parameters are the script's own, and two of them are surprising. Get
+one wrong and the row is still written, silently, with a blank in that column —
+`numOrBlank` turns an `undefined` into `''` without complaint.
+
+| Our field | Script parameter |
+|---|---|
+| `location` | `loc` |
+| `sample_type` | `sampletype` |
+| `depth_cm` | `depth` |
+| `pms_714_moisture` | **`pms714`** |
+| `pcd_431_ec_us_cm` | `ec` |
+| `pcd_431_tds_ppm` | `tds` |
+| `pcd_431_temp_c` | **`ectemp`** |
+| `salinity_meter_ppt` | `salinity` |
+| `salinity_meter_temp_c` | `saltemp` |
+| `observer` | `observer` |
+| `notes` | `notes` |
+| `timestamp` | `timestamp` |
+
+### One upstream behaviour worth knowing
+
+`listRows` applies `limit` **before** the `from` / `to` / `location` filters: it
+takes the newest N rows and then filters within them. For a dashboard that is
+the right behaviour, but a query reaching far back in time can return fewer rows
+than actually exist once the sheet grows past the limit. Not a bug to fix here —
+the script is a fixed external API — but the analysis views must not assume a
+range query is exhaustive.
 
 ## The branch to add: `action=calibration`
 

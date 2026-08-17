@@ -48,6 +48,13 @@ export type MetricDefinition = {
   precision: number;
   /** Fixed axis domain where the sensor has a physical bound, else 'auto'. */
   domain: readonly [number, number] | 'auto';
+  /**
+   * Hard physical floor for an auto-scaled axis, or null where the quantity can
+   * genuinely go below zero. Without this, padding an auto domain pushes the
+   * axis under the floor and prints tick labels like "-46 ppm" — a reading that
+   * cannot exist.
+   */
+  floor: number | null;
   /** Translation key under the `metrics` namespace. */
   i18nKey: string;
   status: MetricStatus;
@@ -71,6 +78,7 @@ export const metrics: readonly MetricDefinition[] = [
     strokeDash: null,
     precision: 1,
     domain: [0, 100],
+    floor: 0,
     i18nKey: 'moisture',
     status: 'live',
     expectedZeroNote: null,
@@ -85,6 +93,7 @@ export const metrics: readonly MetricDefinition[] = [
     strokeDash: null,
     precision: 1,
     domain: 'auto',
+    floor: null,
     i18nKey: 'soilTemp',
     status: 'live',
     expectedZeroNote: null,
@@ -99,6 +108,7 @@ export const metrics: readonly MetricDefinition[] = [
     strokeDash: '4 3',
     precision: 1,
     domain: 'auto',
+    floor: null,
     i18nKey: 'airTemp',
     status: 'live',
     expectedZeroNote: null,
@@ -113,6 +123,7 @@ export const metrics: readonly MetricDefinition[] = [
     strokeDash: null,
     precision: 1,
     domain: [0, 100],
+    floor: 0,
     i18nKey: 'humidity',
     status: 'live',
     expectedZeroNote: null,
@@ -127,6 +138,7 @@ export const metrics: readonly MetricDefinition[] = [
     strokeDash: null,
     precision: 0,
     domain: 'auto',
+    floor: 0,
     i18nKey: 'tds',
     status: 'live',
     // The TDS probe reads 0 in air, which is most of the time. Long runs of
@@ -144,6 +156,7 @@ export const metrics: readonly MetricDefinition[] = [
     strokeDash: null,
     precision: 1,
     domain: [0, 100],
+    floor: 0,
     i18nKey: 'rainWetness',
     status: 'live',
     // A dry board sits near 0% almost always. Correct behaviour.
@@ -159,6 +172,7 @@ export const metrics: readonly MetricDefinition[] = [
     strokeDash: null,
     precision: 0,
     domain: 'auto',
+    floor: 0,
     i18nKey: 'light',
     // The BH1750 is not working and this column is entirely empty. The card
     // renders disabled and the series is omitted from charts rather than drawn
