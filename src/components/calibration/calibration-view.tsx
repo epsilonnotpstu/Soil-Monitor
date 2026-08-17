@@ -36,6 +36,7 @@ import {
   type CalibrationPoint,
 } from '@/lib/calibration';
 import { CALIBRATION_MODELS, type CalibrationModel } from '@/lib/schemas';
+import { FigureCard } from '@/components/charts/figure-card';
 import { FirmwareBlock } from './firmware-block';
 import { FitChart } from './fit-chart';
 import { ResidualPlot } from './residual-plot';
@@ -223,36 +224,28 @@ export function CalibrationView() {
           )}
 
           <div className="grid gap-4 xl:grid-cols-2">
-            <Card>
-              <CardHeader>
-                <CardTitle>{t('fitTitle')}</CardTitle>
-                <CardDescription>
-                  {t('fitSummary', {
-                    n: format.number(result.n),
-                    r2: format.reading(result.r2, 4),
-                    rmse: format.reading(result.rmse, 3),
-                    span: format.reading(result.span, 1),
-                  })}
-                </CardDescription>
-              </CardHeader>
-              <CardContent>
-                <FitChart
-                  points={points}
-                  predict={result.fit.predict}
-                  hue={HUE}
-                />
-              </CardContent>
-            </Card>
+            <FigureCard
+              title={t('fitTitle')}
+              description={t('fitSummary', {
+                n: format.number(result.n),
+                r2: format.reading(result.r2, 4),
+                rmse: format.reading(result.rmse, 3),
+                span: format.reading(result.span, 1),
+              })}
+            >
+              <FitChart
+                points={points}
+                predict={result.fit.predict}
+                hue={HUE}
+              />
+            </FigureCard>
 
-            <Card>
-              <CardHeader>
-                <CardTitle>{t('residualTitle')}</CardTitle>
-                <CardDescription>{t('residualNote')}</CardDescription>
-              </CardHeader>
-              <CardContent>
-                <ResidualPlot residuals={result.residuals} hue={HUE} />
-              </CardContent>
-            </Card>
+            <FigureCard
+              title={t('residualTitle')}
+              description={t('residualNote')}
+            >
+              <ResidualPlot residuals={result.residuals} hue={HUE} />
+            </FigureCard>
           </div>
 
           {code && (

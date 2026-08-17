@@ -380,5 +380,24 @@
       "pond_water": "পুকুরের পানি",
       "groundwater": "ভূগর্ভস্থ পানি"
     }
+  },
+  "records": {
+    "datasetLabel": "ডেটাসেট",
+    "datasetNode": "নোডের রিডিং",
+    "datasetReference": "রেফারেন্স রিডিং",
+    "searchPlaceholder": "সব কলামে খুঁজুন…",
+    "columns": "কলাম",
+    "empty": "কোনো রেকর্ড মেলেনি।",
+    "missing": "কোনো রিডিং নেই",
+    "detailTitle": "সারি {id}",
+    "rowCount": "{total}টির মধ্যে {shown}টি সারি দেখানো হচ্ছে",
+    "exportNote": "এক্সপোর্টে এই ফিল্টারগুলো মানা হয়, আর লুকানো কলামও সবসময় থাকে।"
+  },
+  "figure": {
+    "export": "চিত্র এক্সপোর্ট",
+    "png": "PNG (২×)",
+    "svg": "SVG",
+    "notReady": "চার্ট এখনো প্রস্তুত নয়।",
+    "failed": "চিত্র এক্সপোর্ট করা যায়নি।"
   }
 }

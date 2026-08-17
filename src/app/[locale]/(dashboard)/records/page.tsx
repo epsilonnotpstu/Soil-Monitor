@@ -1,8 +1,10 @@
 import { getTranslations, setRequestLocale } from 'next-intl/server';
+import { Suspense } from 'react';
+import { RecordsView } from '@/components/records/records-view';
 import { PageHeader } from '@/components/shell/page-header';
-import { Card, CardContent } from '@/components/ui/card';
+import { Skeleton } from '@/components/ui/skeleton';
 
-export default async function Page({
+export default async function RecordsPage({
   params,
 }: {
   params: Promise<{ locale: string }>;
@@ -15,11 +17,10 @@ export default async function Page({
   return (
     <>
       <PageHeader title={t('records.title')} subtitle={t('records.subtitle')} />
-      <Card>
-        <CardContent>
-          <p className="text-sm text-text-muted">{t('pending')}</p>
-        </CardContent>
-      </Card>
+      {/* Reads the query string, so the static export needs a boundary here. */}
+      <Suspense fallback={<Skeleton className="h-96 w-full" />}>
+        <RecordsView />
+      </Suspense>
     </>
   );
 }

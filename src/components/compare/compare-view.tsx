@@ -31,6 +31,7 @@ import {
 import { PAIR_WARN_SECONDS } from '@/lib/pairing';
 import type { PairsResponse } from '@/lib/schemas';
 import { comparisonSummary, mean, type PairedSample } from '@/lib/stats';
+import { FigureCard } from '@/components/charts/figure-card';
 import { BlandAltmanChart } from './bland-altman-chart';
 import { PairsTable } from './pairs-table';
 import { ScatterComparison } from './scatter-comparison';
@@ -164,46 +165,40 @@ export function CompareView() {
           {samples.length > 0 ? (
             <>
               <div className="grid gap-4 xl:grid-cols-2">
-                <Card>
-                  <CardHeader>
-                    <CardTitle>{t('scatterTitle')}</CardTitle>
-                    <CardDescription>
-                      {uncertainty === null
-                        ? t('noBand')
-                        : t('bandNote', {
-                            band: format.reading(
-                              uncertainty,
-                              comparison.precision,
-                            ),
-                            unit: comparison.unit,
-                            model: comparison.instrument.model,
-                          })}
-                    </CardDescription>
-                  </CardHeader>
-                  <CardContent>
-                    <ScatterComparison
-                      samples={samples}
-                      uncertainty={uncertainty}
-                      unit={comparison.unit}
-                      hue={comparison.hue}
-                      precision={comparison.precision}
-                    />
-                  </CardContent>
-                </Card>
+                <FigureCard
+                  title={t('scatterTitle')}
+                  description={
+                    uncertainty === null
+                      ? t('noBand')
+                      : t('bandNote', {
+                          band: format.reading(
+                            uncertainty,
+                            comparison.precision,
+                          ),
+                          unit: comparison.unit,
+                          model: comparison.instrument.model,
+                        })
+                  }
+                >
+                  <ScatterComparison
+                    samples={samples}
+                    uncertainty={uncertainty}
+                    unit={comparison.unit}
+                    hue={comparison.hue}
+                    precision={comparison.precision}
+                  />
+                </FigureCard>
 
-                <Card>
-                  <CardHeader>
-                    <CardTitle>{t('blandAltmanTitle')}</CardTitle>
-                    <CardDescription>{t('blandAltmanNote')}</CardDescription>
-                  </CardHeader>
-                  <CardContent>
-                    <BlandAltmanChart
-                      samples={samples}
-                      unit={comparison.unit}
-                      hue={comparison.hue}
-                    />
-                  </CardContent>
-                </Card>
+                <FigureCard
+                  title={t('blandAltmanTitle')}
+                  description={t('blandAltmanNote')}
+                >
+                  <BlandAltmanChart
+                    samples={samples}
+                    unit={comparison.unit}
+                    hue={comparison.hue}
+                  />
+                </FigureCard>
               </div>
 
               <Card>

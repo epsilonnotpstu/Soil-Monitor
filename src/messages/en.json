@@ -380,5 +380,24 @@
       "pond_water": "Pond water",
       "groundwater": "Groundwater"
     }
+  },
+  "records": {
+    "datasetLabel": "Dataset",
+    "datasetNode": "Node readings",
+    "datasetReference": "Reference readings",
+    "searchPlaceholder": "Search every column…",
+    "columns": "Columns",
+    "empty": "No records match.",
+    "missing": "No reading",
+    "detailTitle": "Row {id}",
+    "rowCount": "Showing {shown} of {total} rows",
+    "exportNote": "Exports honour these filters and always include hidden columns."
+  },
+  "figure": {
+    "export": "Export figure",
+    "png": "PNG (2×)",
+    "svg": "SVG",
+    "notReady": "The chart is not ready yet.",
+    "failed": "Could not export the figure."
   }
 }
