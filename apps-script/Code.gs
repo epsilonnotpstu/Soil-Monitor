@@ -9,7 +9,8 @@
 
    SETUP
      1. Open your spreadsheet, Extensions -> Apps Script, paste this file.
-     2. Fill in SHEET_ID and API_TOKEN below.
+     2. Project Settings -> Script Properties -> add SHEET_ID and API_TOKEN.
+        Do NOT put either value in this file; it is committed to a public repo.
      3. Run  setupSheets  once and approve the permissions.
      4. Deploy -> New deployment -> Web app
           Execute as     : Me
@@ -35,8 +36,38 @@
      changing it would mean reflashing the node in the field.
    ========================================================================== */
 
-var SHEET_ID  = '1k5mwH83MZd-_xiRCgmg6B0J-04ONYAoAkf-_qlb6lWg';
-var API_TOKEN = 'CHANGE_ME_TO_A_LONG_RANDOM_STRING';
+/* ---------------------------------------------------------------------------
+   CONFIGURATION - held in Script Properties, never in this file.
+
+   This file lives in a public git repository. Anything written here is
+   published, so the sheet id and the token are read at runtime instead:
+
+     Apps Script editor -> Project Settings -> Script Properties -> Add
+       SHEET_ID   = the spreadsheet id from its URL
+       API_TOKEN  = a long random string
+
+   Generate a token with:  openssl rand -base64 32
+   Set the same value in Vercel as APPS_SCRIPT_TOKEN and in .env.local.
+
+   Nothing here is a substitute for the sheet's own sharing settings. A web app
+   published to "Anyone" is genuinely public; the token only stops casual
+   scraping. The write path deliberately takes no token, because the firmware is
+   already deployed and changing it would mean reflashing the node in the field.
+   --------------------------------------------------------------------------- */
+function config_() {
+  var props = PropertiesService.getScriptProperties();
+  var sheetId = props.getProperty('SHEET_ID');
+  var apiToken = props.getProperty('API_TOKEN');
+
+  if (!sheetId || !apiToken) {
+    throw new Error(
+      'SHEET_ID and API_TOKEN are not set. Add them under ' +
+      'Project Settings -> Script Properties, then deploy a new version.'
+    );
+  }
+
+  return { sheetId: sheetId, apiToken: apiToken };
+}
 
 var TAB_ESP = 'ESP_Data';
 var TAB_REF = 'Reference_Readings';
@@ -252,7 +283,7 @@ function health(p) {
    =========================================================================*/
 
 function checkToken(p) {
-  return String(p.token || '') === API_TOKEN;
+  return String(p.token || '') === config_().apiToken;
 }
 
 /* Blank stays blank. A zero would later be averaged as a real measurement. */
@@ -278,7 +309,7 @@ function keyFor(header) {
 }
 
 function getSheet(name, headers) {
-  var ss = SpreadsheetApp.openById(SHEET_ID);
+  var ss = SpreadsheetApp.openById(config_().sheetId);
   var sheet = ss.getSheetByName(name);
   if (!sheet) {
     sheet = ss.insertSheet(name);
@@ -300,7 +331,7 @@ function writeHeader(sheet, headers) {
 
 /* Run this once by hand after pasting the script. */
 function setupSheets() {
-  var ss = SpreadsheetApp.openById(SHEET_ID);
+  var ss = SpreadsheetApp.openById(config_().sheetId);
 
   var esp = ss.getSheetByName(TAB_ESP) || ss.insertSheet(TAB_ESP);
   writeHeader(esp, HEADERS_ESP);

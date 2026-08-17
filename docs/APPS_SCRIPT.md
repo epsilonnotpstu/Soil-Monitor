@@ -1,5 +1,31 @@
 # The Google Apps Script API
 
+## Secrets do not live in `Code.gs`
+
+`apps-script/Code.gs` is committed to a **public** repository, so the sheet id
+and token are read from Script Properties at runtime rather than written into the
+file:
+
+**Apps Script editor → Project Settings → Script Properties → Add**
+
+| Property | Value |
+|---|---|
+| `SHEET_ID` | The spreadsheet id from its URL |
+| `API_TOKEN` | A long random string — `openssl rand -base64 32` |
+
+The same token goes in Vercel as `APPS_SCRIPT_TOKEN` and in local `.env.local`.
+
+> **If a token has ever been committed, rotate it.** Removing it from the working
+> tree does not remove it from git history or from anyone's clone. Generating a
+> new one and setting it in Script Properties makes the exposed value worthless,
+> which is the fix that actually matters — purging history is optional cleanup
+> afterwards.
+
+The token is not real security on its own. A web app published to "Anyone" is
+genuinely public; the token only stops casual scraping. The sheet's own sharing
+settings are the real boundary.
+
+
 The script is **already deployed and the firmware depends on it**. It is treated
 as a fixed external API and is not rewritten from this codebase. One branch is
 added to it — `action=calibration` — and that is the only change.
