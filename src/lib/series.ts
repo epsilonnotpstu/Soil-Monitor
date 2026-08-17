@@ -40,7 +40,9 @@ export function metricValue(
   return typeof value === 'number' ? value : null;
 }
 
-export function withTimestamps(readings: EspReading[]): TimedEspReading[] {
+export function withTimestamps(
+  readings: readonly EspReading[],
+): TimedEspReading[] {
   return readings.filter(hasTimestamp);
 }
 
@@ -57,7 +59,7 @@ function byTimeAscending(a: TimedEspReading, b: TimedEspReading): number {
  * period with no data actually is.
  */
 export function buildChartRows(
-  readings: EspReading[],
+  readings: readonly EspReading[],
   keys: readonly MetricKey[],
   gapSeconds: number = CHART_GAP_SECONDS,
 ): ChartRow[] {
@@ -92,7 +94,9 @@ export function buildChartRows(
 }
 
 /** Longest interval between consecutive readings, in seconds. */
-export function longestGapSeconds(readings: EspReading[]): number | null {
+export function longestGapSeconds(
+  readings: readonly EspReading[],
+): number | null {
   const timed = withTimestamps(readings).slice().sort(byTimeAscending);
   if (timed.length < 2) return null;
 
@@ -165,7 +169,7 @@ export type MetricSnapshot = {
  * delta, but never skips a zero: a zero is a measurement.
  */
 export function snapshot(
-  readings: EspReading[],
+  readings: readonly EspReading[],
   key: MetricKey,
 ): MetricSnapshot {
   const timed = withTimestamps(readings).slice().sort(byTimeAscending);
@@ -202,7 +206,10 @@ export function snapshot(
 }
 
 /** True when a metric has no non-null reading anywhere in the window. */
-export function hasAnyValue(readings: EspReading[], key: MetricKey): boolean {
+export function hasAnyValue(
+  readings: readonly EspReading[],
+  key: MetricKey,
+): boolean {
   return readings.some((reading) => metricValue(reading, key) !== null);
 }
 

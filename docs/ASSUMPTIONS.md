@@ -181,7 +181,33 @@ metric registry so they do not flag correct instrument behaviour as a problem.
 | Minimum points to fit | 8 | Below this a fit is not defensible. The app refuses rather than printing a flattering number. |
 | Narrow-range warning | < 15 pp of moisture span | A regression built over a narrow wet range shows a high R² and predicts nothing outside it. |
 | Outlier bound | 3 SD from a rolling median | Conventional. Points are flagged and listed, never auto-deleted — the student decides what is an outlier. |
+| Outlier window | 11 readings | Counted in readings, not time, because the node samples irregularly. A point either side of a multi-hour gap is compared against readings that may be hours away. |
+| Outlier scale | MAD × 1.4826 over the whole window | MAD rather than SD, because an SD is inflated by the outliers being looked for. Mean absolute deviation × 1.2533 substitutes when MAD collapses to zero, which quantised data causes constantly. |
 | Limits of agreement | mean bias ± 1.96 SD | Standard Bland–Altman construction. |
+
+## 9a. Outlier noise floors — judgement, per metric
+
+A robust z-score alone is not enough on this hardware. The ADC quantises, so a
+flat run of readings has almost no spread and an ordinary one-step wobble scores
+as many sigma. Verified on real P-01 data: moisture steps between 38.0 and 39.1
+with nothing wrong, and the review filled with those steps at 4σ before this
+floor existed.
+
+A point must therefore depart from its rolling median by more than the floor
+below **in absolute terms**, as well as exceeding the sigma threshold.
+
+| Metric | Floor | Basis |
+|---|---|---|
+| Soil moisture | 3.0 % | **Instrument-derived.** The PMS-714's own accuracy is ±3.0 pp, so a smaller excursion cannot be distinguished from measurement noise by anything in this study. |
+| Soil temperature | 1.0 °C | Judgement. Buried soil does not step by a whole degree between readings 30 s apart. |
+| Air temperature | 1.5 °C | Judgement. Air is more volatile than soil, but not by degrees per half-minute. |
+| Relative humidity | 5 % | Judgement. RH sensors are noisy at this price point. |
+| TDS | 100 ppm | Judgement. TDS only means anything in liquid, and entering liquid moves it by hundreds of ppm. |
+| Surface wetness | 15 % | Judgement. The board reads near 0 or clearly wet; small moves are drift. |
+| Light | 500 lux | **Untested placeholder.** The BH1750 has never reported, so this has never been exercised. |
+
+Only the moisture floor is instrument-derived. The rest are stated judgements
+and should be revisited once there is more than a few hours of data.
 
 ## 10. Missing versus zero — a rule, not a threshold
 

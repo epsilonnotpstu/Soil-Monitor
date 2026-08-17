@@ -55,6 +55,18 @@ export type MetricDefinition = {
    * cannot exist.
    */
   floor: number | null;
+  /**
+   * Smallest deviation worth investigating, in the metric's own unit.
+   *
+   * A robust z-score alone is not enough on this hardware: the ADC quantises,
+   * so a flat run of readings gives a tiny local spread and an ordinary
+   * one-step wobble scores as many sigma. Requiring an absolute departure as
+   * well stops the outlier review filling with quantisation noise.
+   *
+   * Where an instrument figure exists it is used. Everything else is a stated
+   * judgement — see docs/ASSUMPTIONS.md.
+   */
+  noiseFloor: number;
   /** Translation key under the `metrics` namespace. */
   i18nKey: string;
   status: MetricStatus;
@@ -79,6 +91,7 @@ export const metrics: readonly MetricDefinition[] = [
     precision: 1,
     domain: [0, 100],
     floor: 0,
+    noiseFloor: 3, // PMS-714 accuracy is ±3.0 pp, so a smaller excursion cannot be distinguished from measurement noise by any instrument in this study.
     i18nKey: 'moisture',
     status: 'live',
     expectedZeroNote: null,
@@ -94,6 +107,7 @@ export const metrics: readonly MetricDefinition[] = [
     precision: 1,
     domain: 'auto',
     floor: null,
+    noiseFloor: 1, // Judgement: buried soil temperature does not step by a whole degree between readings 30 s apart.
     i18nKey: 'soilTemp',
     status: 'live',
     expectedZeroNote: null,
@@ -109,6 +123,7 @@ export const metrics: readonly MetricDefinition[] = [
     precision: 1,
     domain: 'auto',
     floor: null,
+    noiseFloor: 1.5, // Judgement: air is more volatile than soil but not by degrees per half-minute.
     i18nKey: 'airTemp',
     status: 'live',
     expectedZeroNote: null,
@@ -124,6 +139,7 @@ export const metrics: readonly MetricDefinition[] = [
     precision: 1,
     domain: [0, 100],
     floor: 0,
+    noiseFloor: 5, // Judgement: RH sensors are noisy; smaller moves are not informative.
     i18nKey: 'humidity',
     status: 'live',
     expectedZeroNote: null,
@@ -139,6 +155,7 @@ export const metrics: readonly MetricDefinition[] = [
     precision: 0,
     domain: 'auto',
     floor: 0,
+    noiseFloor: 100, // Judgement: TDS is only meaningful in liquid, and entering liquid moves it by hundreds of ppm.
     i18nKey: 'tds',
     status: 'live',
     // The TDS probe reads 0 in air, which is most of the time. Long runs of
@@ -157,6 +174,7 @@ export const metrics: readonly MetricDefinition[] = [
     precision: 1,
     domain: [0, 100],
     floor: 0,
+    noiseFloor: 15, // Judgement: the board reads near 0 or clearly wet; small moves are drift.
     i18nKey: 'rainWetness',
     status: 'live',
     // A dry board sits near 0% almost always. Correct behaviour.
@@ -173,6 +191,7 @@ export const metrics: readonly MetricDefinition[] = [
     precision: 0,
     domain: 'auto',
     floor: 0,
+    noiseFloor: 500, // Judgement: placeholder — the BH1750 has never reported, so this is untested.
     i18nKey: 'light',
     // The BH1750 is not working and this column is entirely empty. The card
     // renders disabled and the series is omitted from charts rather than drawn

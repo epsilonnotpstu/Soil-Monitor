@@ -103,7 +103,7 @@ a refactor:
 | 2 · Live dashboard | Done — live metric cards, staleness, time-series chart, gap rendering |
 | 3 · Reference entry and comparison | Done — entry form, pairing, scatter, Bland–Altman, statistics |
 | 4 · Calibration workshop | Done — fit, residuals, firmware constants, saved runs |
-| 5 · Analysis | Planned |
+| 5 · Analysis | Done — quality, diurnal, correlation, lag, salinity, outliers |
 | 6 · Records and export | Planned |
 | 7 · Android | Planned |
 | 8 · Polish | Planned |
