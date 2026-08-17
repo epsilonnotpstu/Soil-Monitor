@@ -128,6 +128,35 @@ android {
 Add `keystore.properties` to `android/.gitignore` before the first release
 build. Then `npm run android:release`.
 
+## Two WebView behaviours that are not obvious
+
+### Directory URLs do not resolve to index.html
+
+Capacitor's asset server does not do what a web server does: a request for
+`/bn/settings/` is **not** resolved to `/bn/settings/index.html`. It serves the
+root document instead. Because every route in this app lives under a locale
+prefix and `trailingSlash` is on, that affects every hard load of a deep link —
+in-app navigation is fine, since the Next router never re-requests the document.
+
+`scripts/write-export-entry.ts` handles it: a path ending in `/` is redirected to
+that path plus `index.html`. It also keeps a guard against redirecting from a
+path that already carries a locale, so a serving fault shows as a blank screen —
+diagnosable — rather than as an endless redirect, which is not.
+
+This was found by running the APK, not by reading the code. The first symptom was
+`https://localhost/bn/bn/bn/bn/...` in logcat.
+
+### `prefers-color-scheme` reports light regardless of the device
+
+The Android WebView answers `light` to `matchMedia('(prefers-color-scheme: dark)')`
+even when the phone is in dark mode, unless algorithmic darkening is enabled on
+the WebView. So the **System** theme option resolves to light on a device.
+
+Light and Dark chosen explicitly in Settings both work and persist. Fixing System
+means adding `androidx.webkit` and calling
+`WebSettingsCompat.setAlgorithmicDarkeningAllowed(webView, true)` in
+`MainActivity`; that has not been done.
+
 ## Verified on this machine
 
 - Debug APK builds: `android/app/build/outputs/apk/debug/app-debug.apk`, ~5.9 MB
@@ -136,9 +165,22 @@ build. Then `npm run android:release`.
   this is the check to repeat if `next.config.ts` is ever touched
 - App id and name correct in `assets/capacitor.config.json`
 
-## Not verified
+## Verified on a device
 
-The APK has not been run on a device or emulator from here. Installing it,
-checking the offline banner with airplane mode, and confirming the share sheet
-appears for an export are yours to do — none of that can be exercised from a
-build alone.
+Installed on a connected Redmi (`veux`, Android 13) over adb and driven through
+the WebView debugging socket:
+
+- Cold start after `pm clear` opens `/bn/index.html` — Bengali by default
+- Real data loads: 54 API calls to the LAN dev server, all 200
+- Bengali UI renders correctly, including the bottom tab bar and the metric cards
+- Deep routes render after the directory-URL fix (`/en/compare/`, `/bn/settings/`)
+- No renderer crashes and no JavaScript errors in logcat
+- Preferences persist to `shared_prefs/CapacitorStorage.xml`, and the query cache
+  with them
+
+## Still not verified
+
+- The offline banner with the network actually off
+- The share sheet appearing for a CSV or XLSX export
+- Pull-to-refresh as a gesture (the code path is exercised, the gesture is not)
+- Any release-signed build

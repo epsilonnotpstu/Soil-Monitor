@@ -4,6 +4,7 @@ import { hasLocale, NextIntlClientProvider } from 'next-intl';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { notFound } from 'next/navigation';
 import { NativeProvider } from '@/components/providers/native-provider';
+import { PreferencesGate } from '@/components/providers/preferences-gate';
 import { QueryProvider } from '@/components/providers/query-provider';
 import { SettingsProvider } from '@/components/providers/settings-provider';
 import { ThemeProvider } from '@/components/theme/theme-provider';
@@ -96,13 +97,16 @@ export default async function LocaleLayout({
       </head>
       <body className="min-h-dvh bg-bg text-text antialiased">
         <NextIntlClientProvider>
-          <ThemeProvider>
-            <SettingsProvider>
-              <QueryProvider>
-                <NativeProvider>{children}</NativeProvider>
-              </QueryProvider>
-            </SettingsProvider>
-          </ThemeProvider>
+          {/* Persisted preferences load before anything reads them. */}
+          <PreferencesGate>
+            <ThemeProvider>
+              <SettingsProvider>
+                <QueryProvider>
+                  <NativeProvider>{children}</NativeProvider>
+                </QueryProvider>
+              </SettingsProvider>
+            </ThemeProvider>
+          </PreferencesGate>
         </NextIntlClientProvider>
       </body>
     </html>

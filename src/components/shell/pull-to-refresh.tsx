@@ -14,6 +14,12 @@ import { cn } from '@/lib/utils';
  * top, so it never fights a normal scroll. The gesture is a convenience — the
  * refresh control in the header does the same thing — so it stays deliberately
  * conservative rather than intercepting touches it might not own.
+ *
+ * The listeners are registered exactly once. An earlier version kept the pull
+ * distance in the effect's dependency array, which tore down and re-attached
+ * three touch listeners on every single touchmove event — hundreds of times per
+ * gesture. Live state is held in refs instead, and React state carries only
+ * what has to be rendered.
  */
 const TRIGGER_DISTANCE = 72;
 const MAX_PULL = 110;
@@ -21,48 +27,52 @@ const MAX_PULL = 110;
 export function PullToRefresh({ children }: { children: React.ReactNode }) {
   const queryClient = useQueryClient();
   const reduceMotion = useReducedMotion();
+
   const [pull, setPull] = useState(0);
   const [refreshing, setRefreshing] = useState(false);
+
   const startY = useRef<number | null>(null);
+  const pullRef = useRef(0);
+  const refreshingRef = useRef(false);
 
   useEffect(() => {
     if (!isNative()) return;
 
-    function atTop(): boolean {
-      return window.scrollY <= 0;
-    }
-
     function onTouchStart(event: TouchEvent) {
-      startY.current = atTop() ? (event.touches[0]?.clientY ?? null) : null;
+      startY.current =
+        window.scrollY <= 0 ? (event.touches[0]?.clientY ?? null) : null;
     }
 
     function onTouchMove(event: TouchEvent) {
-      if (startY.current === null || refreshing) return;
+      if (startY.current === null || refreshingRef.current) return;
       const y = event.touches[0]?.clientY;
       if (y === undefined) return;
 
       const distance = y - startY.current;
-      if (distance <= 0) {
-        setPull(0);
-        return;
-      }
-
       // Resisted, so the sheet does not track the finger one-to-one and the
       // gesture feels like it is pulling against something.
-      setPull(Math.min(MAX_PULL, distance * 0.45));
+      const next = distance <= 0 ? 0 : Math.min(MAX_PULL, distance * 0.45);
+
+      pullRef.current = next;
+      setPull(next);
     }
 
     function onTouchEnd() {
-      const shouldRefresh = pull >= TRIGGER_DISTANCE;
+      const shouldRefresh = pullRef.current >= TRIGGER_DISTANCE;
+
       startY.current = null;
+      pullRef.current = 0;
       setPull(0);
 
-      if (!shouldRefresh || refreshing) return;
+      if (!shouldRefresh || refreshingRef.current) return;
 
+      refreshingRef.current = true;
       setRefreshing(true);
-      void queryClient
-        .invalidateQueries()
-        .finally(() => setRefreshing(false));
+
+      void queryClient.invalidateQueries().finally(() => {
+        refreshingRef.current = false;
+        setRefreshing(false);
+      });
     }
 
     window.addEventListener('touchstart', onTouchStart, { passive: true });
@@ -74,7 +84,7 @@ export function PullToRefresh({ children }: { children: React.ReactNode }) {
       window.removeEventListener('touchmove', onTouchMove);
       window.removeEventListener('touchend', onTouchEnd);
     };
-  }, [pull, refreshing, queryClient]);
+  }, [queryClient]);
 
   const active = pull > 0 || refreshing;
 
@@ -86,11 +96,13 @@ export function PullToRefresh({ children }: { children: React.ReactNode }) {
           initial={false}
           animate={{ y: refreshing ? TRIGGER_DISTANCE * 0.6 : pull }}
           transition={
-            reduceMotion ? { duration: 0 } : { type: 'spring', stiffness: 400, damping: 34 }
+            reduceMotion
+              ? { duration: 0 }
+              : { type: 'spring', stiffness: 400, damping: 34 }
           }
           aria-hidden
         >
-          <span className="rounded-full border border-border bg-surface p-2 shadow-popover">
+          <span className="shadow-popover rounded-full border border-border bg-surface p-2">
             <RefreshCw
               className={cn(
                 'size-4 text-text-muted',

@@ -46,17 +46,26 @@ export const store: PreferenceStore = {
     memory.set(key, value);
     if (typeof window === 'undefined') return;
 
-    if (isNative()) {
-      // Fire and forget: memory already holds the value, so a slow or failed
-      // write costs durability, never correctness of the current session.
-      void Preferences.set({ key, value }).catch(() => undefined);
-      return;
-    }
-
     try {
+      /*
+       * Written to localStorage on every platform, including native.
+       *
+       * The entry document that redirects to the stored locale is plain HTML
+       * loaded before any Capacitor plugin exists, so localStorage is the only
+       * store it can read. Skipping it here meant a device always reopened in
+       * the default language however many times the user had switched.
+       */
       window.localStorage.setItem(key, value);
     } catch {
       // Preference is kept in memory for this session and simply not persisted.
+    }
+
+    if (isNative()) {
+      // Fire and forget: memory already holds the value, so a slow or failed
+      // write costs durability, never correctness of the current session.
+      // SharedPreferences is the durable copy; localStorage above is the one
+      // the boot redirect can see.
+      void Preferences.set({ key, value }).catch(() => undefined);
     }
   },
 
@@ -64,15 +73,14 @@ export const store: PreferenceStore = {
     memory.delete(key);
     if (typeof window === 'undefined') return;
 
-    if (isNative()) {
-      void Preferences.remove({ key }).catch(() => undefined);
-      return;
-    }
-
     try {
       window.localStorage.removeItem(key);
     } catch {
       // Nothing to do.
+    }
+
+    if (isNative()) {
+      void Preferences.remove({ key }).catch(() => undefined);
     }
   },
 };
@@ -97,7 +105,15 @@ export async function hydrateNativePreferences(): Promise<void> {
     Object.values(STORAGE_KEYS).map(async (key) => {
       try {
         const { value } = await Preferences.get({ key });
-        if (value !== null) memory.set(key, value);
+        if (value === null) return;
+        memory.set(key, value);
+        // Mirror into localStorage so the boot redirect sees it next launch,
+        // even if this value was only ever written by an older build.
+        try {
+          window.localStorage.setItem(key, value);
+        } catch {
+          // Not fatal; memory already holds it for this session.
+        }
       } catch {
         // A key that cannot be read falls back to its default.
       }

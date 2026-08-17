@@ -34,16 +34,51 @@ const html = `<!doctype html>
     <script>
       (function () {
         var supported = ${JSON.stringify(locales)};
+
+        var path = window.location.pathname;
+
+        /*
+         * Capacitor's asset server does not resolve a directory URL to its
+         * index.html the way a web server does. It serves THIS document
+         * instead, for any such path — so a hard load of /bn/settings/ lands
+         * here rather than on the settings page, and an unguarded relative
+         * redirect appends the locale again and again (observed on a device as
+         * /bn/bn/bn/...).
+         *
+         * Asking for the index file explicitly resolves it, and covers every
+         * route rather than only the locale roots.
+         */
+        if (path.length > 1 && path.charAt(path.length - 1) === '/') {
+          window.location.replace(path + 'index.html');
+          return;
+        }
+
+        /*
+         * Already on a real document inside a locale: nothing to do. This also
+         * stops the redirect above from looping if index.html itself ever fails
+         * to resolve — a serving fault then shows as a blank screen, which is
+         * diagnosable, rather than as an endless redirect, which is not.
+         */
+        for (var i = 0; i < supported.length; i++) {
+          if (path.indexOf('/' + supported[i] + '/') !== -1) return;
+        }
+
         var target = '${defaultLocale}';
         try {
           var stored = localStorage.getItem('${STORAGE_KEYS.locale}');
           if (stored && supported.indexOf(stored) !== -1) target = stored;
         } catch (e) {}
-        location.replace('./' + target + '/');
+
+        /*
+         * index.html explicitly, not the bare directory: the Android WebView's
+         * asset server does not resolve a directory to its index the way a web
+         * server does.
+         */
+        window.location.replace('./' + target + '/index.html');
       })();
     </script>
     <noscript>
-      <meta http-equiv="refresh" content="0; url=./${defaultLocale}/" />
+      <meta http-equiv="refresh" content="0; url=./${defaultLocale}/index.html" />
     </noscript>
   </head>
   <body></body>

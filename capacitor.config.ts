@@ -18,9 +18,17 @@ const config: CapacitorConfig = {
   webDir: 'out',
 
   android: {
-    // The app talks to Vercel over HTTPS and to nothing else; there is no
-    // reason to permit cleartext.
-    allowMixedContent: false,
+    /*
+     * The WebView is served over https://localhost, so a request to a plain
+     * http:// dev server counts as mixed content and is blocked.
+     *
+     * Off by default: the shipped app talks to Vercel over HTTPS and has no
+     * reason to permit it. Set CAP_ALLOW_CLEARTEXT=1 when building a debug APK
+     * that must reach `npm run dev` on the LAN — the matching cleartext
+     * permission lives in android/app/src/debug, so it cannot leak into a
+     * release build either way.
+     */
+    allowMixedContent: process.env.CAP_ALLOW_CLEARTEXT === '1',
   },
 
   plugins: {
