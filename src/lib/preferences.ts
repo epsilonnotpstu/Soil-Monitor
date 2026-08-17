@@ -41,6 +41,17 @@ function subscribe(listener: () => void): () => void {
   };
 }
 
+/**
+ * Tell every reader to re-read the store.
+ *
+ * Used after native preferences load asynchronously: the values arrive later
+ * than first paint, and subscribers must pick them up without the tree being
+ * blocked or replaced in the meantime.
+ */
+export function notifyPreferencesChanged(): void {
+  emit();
+}
+
 export function setPreference(key: string, value: string): void {
   store.set(key, value);
   emit();

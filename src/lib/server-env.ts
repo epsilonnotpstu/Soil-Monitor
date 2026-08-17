@@ -29,8 +29,16 @@ export function readServerEnv(): ServerEnv | null {
   return { appsScriptUrl, appsScriptToken };
 }
 
-/** Upstream call budget. Beyond this the route answers 503 rather than hanging. */
-export const UPSTREAM_TIMEOUT_MS = 10_000;
+/**
+ * Upstream call budget. Beyond this the route answers 503 rather than hanging.
+ *
+ * Raised from 10 s after real timeouts on the dashboard: Apps Script regularly
+ * takes 10-20 s to return a few thousand rows, and the analysis and pairs routes
+ * ask for up to 20,000. A timeout here surfaces as "something went wrong" on a
+ * request that would have succeeded, which is the least useful failure the app
+ * can produce.
+ */
+export const UPSTREAM_TIMEOUT_MS = 30_000;
 
 /**
  * Cache windows. The node writes every 30 s, so polling harder than this only

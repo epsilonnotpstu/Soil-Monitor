@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Splash as a layer-list rather than a full-bleed bitmap.
+
+  The previous version scaled a fixed-size PNG to cover the screen with
+  CENTER_CROP, which on a 1080x2400 device meant upscaling a 1280x1920 image —
+  visibly soft. A solid ground with the mark drawn at its natural size is sharp
+  at any density and any aspect ratio.
+-->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:drawable="@color/splash_background" />
+    <item>
+        <bitmap
+            android:src="@drawable/splash_logo"
+            android:gravity="center"
+            android:antialias="true"
+            android:filter="true" />
+    </item>
+</layer-list>

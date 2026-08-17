@@ -1,4 +1,5 @@
 import type { z } from 'zod';
+import { isNative } from './native';
 import { apiErrorSchema, type ApiErrorCode } from './schemas';
 
 /**
@@ -14,7 +15,18 @@ import { apiErrorSchema, type ApiErrorCode } from './schemas';
  * anywhere breaks the mobile build in a way that only shows up on a device.
  */
 
-export const API_BASE = process.env.NEXT_PUBLIC_API_BASE ?? '';
+/**
+ * Where requests go.
+ *
+ * Only the native build uses NEXT_PUBLIC_API_BASE. On the web the app must
+ * always talk to its own origin: pointing a browser build at an absolute host
+ * turns every call into a cross-origin request that the CORS allowlist has to
+ * know about, and a LAN address baked in for an Android build then breaks the
+ * web app entirely. Same-origin is both correct and unbreakable there.
+ */
+export const API_BASE = isNative()
+  ? (process.env.NEXT_PUBLIC_API_BASE ?? '')
+  : '';
 
 export class ApiClientError extends Error {
   readonly code: ApiErrorCode | 'NETWORK' | 'MALFORMED';

@@ -7,6 +7,8 @@ import { useQueryClient } from '@tanstack/react-query';
 import { useEffect } from 'react';
 import { useTheme } from '@/components/theme/theme-provider';
 import { isNative } from '@/lib/native';
+import { notifyPreferencesChanged } from '@/lib/preferences';
+import { hydrateNativePreferences } from '@/lib/storage';
 
 /**
  * Native shell behaviour.
@@ -17,6 +19,23 @@ import { isNative } from '@/lib/native';
 export function NativeProvider({ children }: { children: React.ReactNode }) {
   const { resolved } = useTheme();
   const queryClient = useQueryClient();
+
+  /*
+   * Load stored preferences, then tell the readers to pick them up.
+   *
+   * Deliberately does NOT gate rendering. An earlier version held the tree back
+   * until this resolved, which meant the build-time prerender produced the full
+   * shell while the device produced null — a hydration mismatch severe enough
+   * that React abandoned reconciliation and mounted a second copy of the entire
+   * app below the first. That was the duplicated screen when scrolling.
+   *
+   * Reading through an external store instead means a late value simply causes
+   * a re-render, which is what the store is for.
+   */
+  useEffect(() => {
+    if (!isNative()) return;
+    void hydrateNativePreferences().then(notifyPreferencesChanged);
+  }, []);
 
   // Hide the splash only once the app has actually rendered. Hiding on a timer
   // shows an empty shell for whatever is left of it.
