@@ -20,7 +20,7 @@ import type { SensorLocation } from '@/lib/schemas';
  *
  * Each option carries its last-seen time, because "P-01" alone does not say
  * whether that point is currently reporting or was last touched in June. The
- * selection lives in the URL so a view can be shared.
+ * selection lives in the URL so a view can be shared. testS
  */
 export function LocationSwitcher({
   locations,
