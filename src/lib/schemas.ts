@@ -297,6 +297,49 @@ export const locationsApiResponseSchema = z.object({
 });
 
 export type LocationsResponse = z.infer<typeof locationsApiResponseSchema>;
+
+/** What GET /api/reference returns. */
+export const referenceListApiResponseSchema = z.object({
+  count: z.number(),
+  rows: z.array(referenceReadingSchema),
+});
+
+export type ReferenceListResponse = z.infer<
+  typeof referenceListApiResponseSchema
+>;
+
+/** Acknowledgement for a write. */
+export const okResponseSchema = z.object({ ok: z.boolean() });
+
+export const PAIR_QUALITIES = ['close', 'loose', 'distant'] as const;
+export const UNPAIRED_REASONS = [
+  'no_location',
+  'no_timestamp',
+  'no_node_readings_at_location',
+] as const;
+
+export const pairSchema = z.object({
+  reference: referenceReadingSchema,
+  node: espReadingSchema,
+  gapSeconds: z.number(),
+  signedGapSeconds: z.number(),
+  quality: z.enum(PAIR_QUALITIES),
+});
+
+/** What GET /api/analysis/pairs returns. */
+export const pairsResponseSchema = z.object({
+  pairs: z.array(pairSchema),
+  unpaired: z.array(
+    z.object({
+      reference: referenceReadingSchema,
+      reason: z.enum(UNPAIRED_REASONS),
+    }),
+  ),
+  referenceCount: z.number(),
+  nodeCount: z.number(),
+});
+
+export type PairsResponse = z.infer<typeof pairsResponseSchema>;
 export const referenceListResponseSchema = listResponseSchema(
   referenceReadingSchema,
 );
