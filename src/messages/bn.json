@@ -1,0 +1,144 @@
+{
+  "app": {
+    "name": "মৃত্তিকা",
+    "tagline": "মাটি ও পানির পর্যবেক্ষণ",
+    "institution": "পটুয়াখালী বিজ্ঞান ও প্রযুক্তি বিশ্ববিদ্যালয়",
+    "skipToContent": "মূল অংশে যান"
+  },
+  "nav": {
+    "label": "প্রধান নেভিগেশন",
+    "dashboard": "ড্যাশবোর্ড",
+    "compare": "তুলনা",
+    "calibration": "ক্যালিব্রেশন",
+    "analysis": "বিশ্লেষণ",
+    "records": "রেকর্ড",
+    "settings": "সেটিংস"
+  },
+  "theme": {
+    "label": "থিম",
+    "light": "লাইট",
+    "dark": "ডার্ক",
+    "system": "সিস্টেম"
+  },
+  "locale": {
+    "label": "ভাষা",
+    "bn": "বাংলা",
+    "en": "English"
+  },
+  "status": {
+    "label": "নোডের অবস্থা",
+    "checking": "পরীক্ষা করা হচ্ছে",
+    "live": "সচল",
+    "stale": "পুরোনো তথ্য",
+    "offline": "সংযোগ নেই",
+    "notConfigured": "কনফিগার করা হয়নি",
+    "lastWrite": "শেষ রিডিং",
+    "never": "কোনো রিডিং নেই",
+    "espRows": "নোড রেকর্ড",
+    "refRows": "রেফারেন্স রেকর্ড",
+    "staleExplanation": "সর্বশেষ রিডিং {age} পুরোনো। নোড সম্ভবত বন্ধ আছে বা হটস্পটে যুক্ত নেই।",
+    "notConfiguredExplanation": "APPS_SCRIPT_URL এবং APPS_SCRIPT_TOKEN সেট করা হয়নি, তাই কোনো ডেটা আনা যাচ্ছে না।"
+  },
+  "metrics": {
+    "moisture": {
+      "label": "মাটির আর্দ্রতা",
+      "full": "মাটির আর্দ্রতা (Soil Moisture)"
+    },
+    "soilTemp": {
+      "label": "মাটির তাপমাত্রা",
+      "full": "মাটির তাপমাত্রা (Soil Temperature)"
+    },
+    "airTemp": {
+      "label": "বাতাসের তাপমাত্রা",
+      "full": "বাতাসের তাপমাত্রা (Air Temperature)"
+    },
+    "humidity": {
+      "label": "আপেক্ষিক আর্দ্রতা",
+      "full": "আপেক্ষিক আর্দ্রতা (RH)"
+    },
+    "tds": {
+      "label": "TDS",
+      "full": "TDS (Total Dissolved Solids)"
+    },
+    "rainWetness": {
+      "label": "পৃষ্ঠের ভেজাভাব",
+      "full": "পৃষ্ঠের ভেজাভাব (Surface Wetness)"
+    },
+    "light": {
+      "label": "আলো",
+      "full": "আলো (Light)"
+    }
+  },
+  "notes": {
+    "noSignal": "এই সেন্সর থেকে কোনো ডেটা আসছে না।",
+    "tdsProbeInAir": "প্রোব বাতাসে থাকলে TDS ০ দেখায়। এটি স্বাভাবিক, ত্রুটি নয়।",
+    "rainBoardDry": "শুকনো অবস্থায় ভেজাভাব প্রায় ০% থাকে। এটি স্বাভাবিক।"
+  },
+  "common": {
+    "noReading": "কোনো রিডিং নেই",
+    "loading": "লোড হচ্ছে",
+    "retry": "আবার চেষ্টা করুন",
+    "dismiss": "বন্ধ করুন",
+    "close": "বন্ধ",
+    "copy": "কপি করুন",
+    "copied": "কপি হয়েছে",
+    "unit": "একক",
+    "value": "মান",
+    "timestamp": "সময়",
+    "location": "স্থান",
+    "count": "সংখ্যা"
+  },
+  "errors": {
+    "title": "সমস্যা হয়েছে",
+    "NETWORK": "সার্ভারে পৌঁছানো যায়নি।",
+    "MALFORMED": "সার্ভার অপ্রত্যাশিত তথ্য পাঠিয়েছে।",
+    "BAD_REQUEST": "অনুরোধটি সঠিক নয়।",
+    "UNAUTHORISED": "Apps Script টোকেন গ্রহণ করেনি।",
+    "UPSTREAM_TIMEOUT": "Apps Script সময়মতো সাড়া দেয়নি।",
+    "UPSTREAM_UNAVAILABLE": "Apps Script-এ পৌঁছানো যায়নি।",
+    "UPSTREAM_MALFORMED": "Apps Script অপ্রত্যাশিত উত্তর দিয়েছে।",
+    "NOT_CONFIGURED": "Apps Script কনফিগার করা হয়নি।",
+    "INTERNAL": "সার্ভারে সমস্যা হয়েছে।"
+  },
+  "dashboard": {
+    "title": "ড্যাশবোর্ড",
+    "subtitle": "সর্বশেষ রিডিং ও ২৪ ঘণ্টার ধারা",
+    "placeholder": "লাইভ কার্ড ও চার্ট পরের ধাপে যুক্ত হবে।"
+  },
+  "pages": {
+    "pending": "এখনো তৈরি হয়নি।",
+    "compare": {
+      "title": "তুলনা",
+      "subtitle": "নোডের রিডিং ও হ্যান্ডহেল্ড রেফারেন্স মিটারের তুলনা"
+    },
+    "calibration": {
+      "title": "ক্যালিব্রেশন",
+      "subtitle": "raw ADC থেকে আর্দ্রতার ফিট ও ফার্মওয়্যার ধ্রুবক"
+    },
+    "analysis": {
+      "title": "বিশ্লেষণ",
+      "subtitle": "ডেটার মান, দৈনিক চক্র, লবণাক্ততা ও আউটলায়ার"
+    },
+    "records": {
+      "title": "রেকর্ড",
+      "subtitle": "নোড ও রেফারেন্সের সব রেকর্ড, ফিল্টার ও এক্সপোর্টসহ"
+    }
+  },
+  "settings": {
+    "title": "সেটিংস",
+    "numerals": {
+      "label": "সংখ্যার ধরন",
+      "description": "টেবিল, অক্ষ ও কার্ডে ইংরেজি সংখ্যা ভালো মেলে। লেখার মধ্যে বাংলা সংখ্যা ব্যবহার করা যায়।",
+      "western": "0123",
+      "bengali": "০১২৩"
+    }
+  },
+  "time": {
+    "justNow": "এইমাত্র",
+    "ago": "{time} আগে",
+    "seconds": "{count} সেকেন্ড",
+    "minutes": "{count} মিনিট",
+    "hours": "{count} ঘণ্টা",
+    "days": "{count} দিন"
+  }
+}

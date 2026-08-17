@@ -1,0 +1,217 @@
+@import 'tailwindcss';
+@import 'tw-animate-css';
+
+/*
+ * Mrittika design tokens.
+ *
+ * Concept: field notebook meets laboratory instrument. Colour belongs to data and
+ * only where it carries meaning — every metric owns exactly one hue across its
+ * card accent, chart stroke, legend swatch and table header rule, so it is
+ * learned once and never looked up again.
+ *
+ * Dark mode is re-derived, not inverted: the ground is a warm near-black and the
+ * metric hues are lifted in lightness to hold contrast against it. Inverting the
+ * light palette would push the metric hues to unreadable, near-identical darks.
+ */
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  /* Surfaces — warm paper, never pure grey */
+  --bg: #faf9f7;
+  --surface: #ffffff;
+  --surface-sunk: #f3f1ed;
+  --border: #e3e0d9;
+  --border-strong: #cfcbc1;
+  --text: #1c1b19;
+  --text-muted: #6b6862;
+
+  /* Brand accent, used sparingly — navigation state and primary action only */
+  --accent: #4a6b4f;
+  --accent-soft: #e8efe7;
+  --accent-contrast: #ffffff;
+
+  /* Metric hues — one per measurement, never reused for decoration */
+  --moisture: #2e6f9e;
+  --salinity: #b4763a;
+  --temperature: #c0563c;
+  --light: #c9a227;
+  --humidity: #4b8b8b;
+  --rain: #5c6b8a;
+
+  /* Status */
+  --ok: #3e7c4a;
+  --warn: #b8860b;
+  --danger: #a63a2e;
+
+  /* Tinted status grounds for inline notes */
+  --ok-soft: #e7f0e8;
+  --warn-soft: #f7efdb;
+  --danger-soft: #f7e6e3;
+
+  /* Chart furniture */
+  --grid: color-mix(in srgb, var(--text) 8%, transparent);
+  --band: color-mix(in srgb, var(--text-muted) 12%, transparent);
+
+  --radius-control: 6px;
+  --radius-card: 10px;
+}
+
+.dark {
+  --bg: #141412;
+  --surface: #1e1e1b;
+  --surface-sunk: #191917;
+  --border: #2e2e2a;
+  --border-strong: #454540;
+  --text: #f0eee9;
+  --text-muted: #97938b;
+
+  --accent: #7fa486;
+  --accent-soft: #1f2a21;
+  --accent-contrast: #141412;
+
+  --moisture: #5aa0d0;
+  --salinity: #d9a468;
+  --temperature: #e08a70;
+  --light: #e0c255;
+  --humidity: #79bdbd;
+  --rain: #94a3c0;
+
+  --ok: #6fb07c;
+  --warn: #d9a93d;
+  --danger: #d9705f;
+
+  --ok-soft: #1b2a1e;
+  --warn-soft: #2c2513;
+  --danger-soft: #2e1c19;
+
+  --grid: color-mix(in srgb, var(--text) 10%, transparent);
+  --band: color-mix(in srgb, var(--text-muted) 16%, transparent);
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-sunk: var(--surface-sunk);
+  --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
+  --color-text: var(--text);
+  --color-text-muted: var(--text-muted);
+
+  --color-accent: var(--accent);
+  --color-accent-soft: var(--accent-soft);
+  --color-accent-contrast: var(--accent-contrast);
+
+  --color-moisture: var(--moisture);
+  --color-salinity: var(--salinity);
+  --color-temperature: var(--temperature);
+  --color-light: var(--light);
+  --color-humidity: var(--humidity);
+  --color-rain: var(--rain);
+
+  --color-ok: var(--ok);
+  --color-warn: var(--warn);
+  --color-danger: var(--danger);
+  --color-ok-soft: var(--ok-soft);
+  --color-warn-soft: var(--warn-soft);
+  --color-danger-soft: var(--danger-soft);
+
+  --color-grid: var(--grid);
+  --color-band: var(--band);
+
+  --radius-control: var(--radius-control);
+  --radius-card: var(--radius-card);
+
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-bengali: var(--font-bengali), var(--font-inter), sans-serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, monospace;
+
+  /* Type scale — 12 / 14 / 16 / 20 / 24 / 32, nothing between */
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-base: 1rem;
+  --text-lg: 1.25rem;
+  --text-xl: 1.5rem;
+  --text-2xl: 2rem;
+}
+
+@layer base {
+  * {
+    border-color: var(--border);
+  }
+
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    background-color: var(--bg);
+    color: var(--text);
+    font-family: var(--font-sans);
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  /*
+   * Bengali needs materially more vertical room than Latin at the same size.
+   * Never pair this with a fixed pixel height on a container holding translated
+   * text — Bengali strings run 20-40% longer and will clip.
+   */
+  :lang(bn) {
+    font-family: var(--font-bengali);
+    line-height: 1.75;
+  }
+
+  /*
+   * Every numeral in a card, table or axis is tabular so digits hold their
+   * column as values update. A metric that jitters on refresh reads as unstable
+   * data even when the data is fine.
+   */
+  .numeric {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    font-feature-settings: 'tnum';
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+    border-radius: 2px;
+  }
+
+  /* Separation comes from a hairline and a tone shift, never a drop shadow. */
+  .hairline {
+    border: 1px solid var(--border);
+  }
+}
+
+@layer utilities {
+  /* The one permitted shadow: popovers and dropdowns lifting off the page. */
+  .shadow-popover {
+    box-shadow:
+      0 1px 2px color-mix(in srgb, black 6%, transparent),
+      0 8px 24px color-mix(in srgb, black 10%, transparent);
+  }
+
+  .grid-8 {
+    scroll-margin-block: 2rem;
+  }
+}
+
+/*
+ * Reduced motion collapses every transition and chart animation to instant.
+ * No information is carried by motion alone anywhere in this app, so nothing is
+ * lost — the draw-on, stagger and domain interpolation are all redundant with
+ * the static rendering.
+ */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

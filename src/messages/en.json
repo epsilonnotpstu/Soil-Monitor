@@ -1,0 +1,144 @@
+{
+  "app": {
+    "name": "Mrittika",
+    "tagline": "Soil and water monitoring",
+    "institution": "Patuakhali Science and Technology University",
+    "skipToContent": "Skip to content"
+  },
+  "nav": {
+    "label": "Main navigation",
+    "dashboard": "Dashboard",
+    "compare": "Compare",
+    "calibration": "Calibration",
+    "analysis": "Analysis",
+    "records": "Records",
+    "settings": "Settings"
+  },
+  "theme": {
+    "label": "Theme",
+    "light": "Light",
+    "dark": "Dark",
+    "system": "System"
+  },
+  "locale": {
+    "label": "Language",
+    "bn": "বাংলা",
+    "en": "English"
+  },
+  "status": {
+    "label": "Node status",
+    "checking": "Checking",
+    "live": "Live",
+    "stale": "Stale",
+    "offline": "No connection",
+    "notConfigured": "Not configured",
+    "lastWrite": "Last reading",
+    "never": "No readings yet",
+    "espRows": "Node records",
+    "refRows": "Reference records",
+    "staleExplanation": "The newest reading is {age} old. The node is probably powered down or not on the hotspot.",
+    "notConfiguredExplanation": "APPS_SCRIPT_URL and APPS_SCRIPT_TOKEN are not set, so no data can be fetched."
+  },
+  "metrics": {
+    "moisture": {
+      "label": "Soil moisture",
+      "full": "Soil moisture"
+    },
+    "soilTemp": {
+      "label": "Soil temperature",
+      "full": "Soil temperature"
+    },
+    "airTemp": {
+      "label": "Air temperature",
+      "full": "Air temperature"
+    },
+    "humidity": {
+      "label": "Relative humidity",
+      "full": "Relative humidity (RH)"
+    },
+    "tds": {
+      "label": "TDS",
+      "full": "TDS (Total Dissolved Solids)"
+    },
+    "rainWetness": {
+      "label": "Surface wetness",
+      "full": "Surface wetness"
+    },
+    "light": {
+      "label": "Light",
+      "full": "Light"
+    }
+  },
+  "notes": {
+    "noSignal": "No data from this sensor.",
+    "tdsProbeInAir": "TDS reads 0 when the probe is in air. That is normal, not a fault.",
+    "rainBoardDry": "Wetness sits near 0% when the board is dry. That is normal."
+  },
+  "common": {
+    "noReading": "No reading",
+    "loading": "Loading",
+    "retry": "Try again",
+    "dismiss": "Dismiss",
+    "close": "Close",
+    "copy": "Copy",
+    "copied": "Copied",
+    "unit": "Unit",
+    "value": "Value",
+    "timestamp": "Time",
+    "location": "Location",
+    "count": "Count"
+  },
+  "errors": {
+    "title": "Something went wrong",
+    "NETWORK": "Could not reach the server.",
+    "MALFORMED": "The server returned data in an unexpected shape.",
+    "BAD_REQUEST": "The request was not valid.",
+    "UNAUTHORISED": "Apps Script rejected the token.",
+    "UPSTREAM_TIMEOUT": "Apps Script did not respond in time.",
+    "UPSTREAM_UNAVAILABLE": "Could not reach Apps Script.",
+    "UPSTREAM_MALFORMED": "Apps Script returned an unexpected response.",
+    "NOT_CONFIGURED": "Apps Script is not configured.",
+    "INTERNAL": "Server error."
+  },
+  "dashboard": {
+    "title": "Dashboard",
+    "subtitle": "Latest readings and the last 24 hours",
+    "placeholder": "Live cards and charts arrive in the next phase."
+  },
+  "pages": {
+    "pending": "Not built yet.",
+    "compare": {
+      "title": "Compare",
+      "subtitle": "Node readings against the handheld reference meters"
+    },
+    "calibration": {
+      "title": "Calibration",
+      "subtitle": "Fit raw ADC to moisture and emit firmware constants"
+    },
+    "analysis": {
+      "title": "Analysis",
+      "subtitle": "Data quality, daily cycles, salinity and outliers"
+    },
+    "records": {
+      "title": "Records",
+      "subtitle": "Every node and reference row, filterable and exportable"
+    }
+  },
+  "settings": {
+    "title": "Settings",
+    "numerals": {
+      "label": "Numerals",
+      "description": "Western digits align better in tables, axes and cards. Bengali digits suit running text.",
+      "western": "0123",
+      "bengali": "০১২৩"
+    }
+  },
+  "time": {
+    "justNow": "just now",
+    "ago": "{time} ago",
+    "seconds": "{count}s",
+    "minutes": "{count} min",
+    "hours": "{count} h",
+    "days": "{count} d"
+  }
+}
