@@ -217,7 +217,7 @@ export function RecordsView() {
                 setDownloadError(null);
                 void saveAndShare(
                   exportUrl(kind),
-                  `mrittika-${dataset}.${kind}`,
+                  `pasn-${dataset}.${kind}`,
                   t('exportTitle'),
                 ).then((result) => {
                   if (result.status === 'failed') {

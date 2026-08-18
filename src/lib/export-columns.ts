@@ -1,3 +1,4 @@
+import { derivedMetrics } from './derived';
 import { metrics } from './metrics';
 import type { EspReading, ReferenceReading } from './schemas';
 
@@ -102,6 +103,29 @@ export const espColumns: ExportColumn<EspReading>[] = [
     precision: 0,
     get: (r) => r.rain_state,
   },
+  /*
+   * Derived columns, built from the derived registry for the same reason the
+   * measured ones are built from the metric registry.
+   *
+   * They are marked secondary so the records table stays about what the node
+   * reported, while the file still carries them — an export is what gets read
+   * six months later, and recomputing a dew point by hand from a CSV is exactly
+   * the sort of step where a transcription error enters a thesis.
+   *
+   * The header says "derived" on every one of them. Nobody opening the file
+   * should have to guess which columns were measured.
+   */
+  ...derivedMetrics.map(
+    (derived): ExportColumn<EspReading> => ({
+      key: derived.key,
+      header: `${derived.key} (${derived.unit}, derived)`,
+      unit: derived.unit,
+      kind: 'number',
+      precision: derived.precision,
+      get: (r) => derived.compute(r),
+      secondary: true,
+    }),
+  ),
 ];
 
 /** Reference columns, in the order the sheet holds them. */

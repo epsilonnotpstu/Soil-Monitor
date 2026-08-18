@@ -89,7 +89,7 @@ export async function GET(request: Request) {
       columns.map((column) => (column.get as (r: unknown) => CsvValue)(row)),
     );
 
-    const filename = `mrittika-${query.dataset}-${stamp}`;
+    const filename = `pasn-${query.dataset}-${stamp}`;
 
     if (query.format === 'csv') {
       return new Response(toCsv(headers, values), {
@@ -103,7 +103,7 @@ export async function GET(request: Request) {
     }
 
     const workbook = new ExcelJS.Workbook();
-    workbook.creator = 'Mrittika';
+    workbook.creator = 'P@SN';
     workbook.created = new Date(exportedAt);
 
     const sheet = workbook.addWorksheet(isEsp ? 'Node readings' : 'Reference');

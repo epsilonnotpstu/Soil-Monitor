@@ -6,16 +6,6 @@
  * is written down.
  */
 
-export const NUMERAL_SYSTEMS = ['western', 'bengali'] as const;
-export type Numerals = (typeof NUMERAL_SYSTEMS)[number];
-
-export function isNumerals(value: unknown): value is Numerals {
-  return (
-    typeof value === 'string' &&
-    (NUMERAL_SYSTEMS as readonly string[]).includes(value)
-  );
-}
-
 /**
  * The em dash is the only thing a missing reading is ever rendered as.
  *
@@ -26,19 +16,19 @@ export function isNumerals(value: unknown): value is Numerals {
 export const EM_DASH = '—';
 
 /**
- * Attach a numbering system to a BCP-47 tag.
+ * Digits are pinned to Latin rather than left to the locale's default.
  *
- * Western digits are the default even in Bengali: they align in tables, axes and
- * cards, where a column of mixed-width Bengali numerals reads as ragged. The
- * settings toggle switches this globally for users who prefer ০১২৩.
+ * Every number in this app sits in a card, an axis or a table column, and the
+ * whole numeric treatment depends on digits holding their column as values
+ * update. Pinning the numbering system means a change of locale can never
+ * silently change digit widths underneath that.
  */
-export function localeWithNumerals(tag: string, numerals: Numerals): string {
-  return `${tag}-u-nu-${numerals === 'bengali' ? 'beng' : 'latn'}`;
+export function localeWithNumerals(tag: string): string {
+  return `${tag}-u-nu-latn`;
 }
 
 export type FormatContext = {
   tag: string;
-  numerals: Numerals;
 };
 
 export function formatNumber(
@@ -50,10 +40,10 @@ export function formatNumber(
     return EM_DASH;
   }
 
-  return new Intl.NumberFormat(
-    localeWithNumerals(context.tag, context.numerals),
-    { useGrouping: false, ...options },
-  ).format(value);
+  return new Intl.NumberFormat(localeWithNumerals(context.tag), {
+    useGrouping: false,
+    ...options,
+  }).format(value);
 }
 
 /** A measured value at its metric's declared precision. */
@@ -107,7 +97,7 @@ export function chooseRelativeUnit(seconds: number): {
 export function formatAge(ageSeconds: number, context: FormatContext): string {
   const { unit, value } = chooseRelativeUnit(ageSeconds);
   return new Intl.RelativeTimeFormat(
-    localeWithNumerals(context.tag, context.numerals),
+    localeWithNumerals(context.tag),
     { numeric: 'auto', style: 'long' },
   ).format(-value, unit);
 }
@@ -126,7 +116,7 @@ export function formatDuration(
 ): string {
   const { unit, value } = chooseRelativeUnit(seconds);
   return new Intl.NumberFormat(
-    localeWithNumerals(context.tag, context.numerals),
+    localeWithNumerals(context.tag),
     { style: 'unit', unit, unitDisplay: 'long' },
   ).format(Math.abs(value));
 }
@@ -144,7 +134,7 @@ export function formatDateTime(
   if (Number.isNaN(date.getTime())) return EM_DASH;
 
   return new Intl.DateTimeFormat(
-    localeWithNumerals(context.tag, context.numerals),
+    localeWithNumerals(context.tag),
     // Readings describe events at the field site, so they are always written in
     // the field's own time rather than the viewer's.
     { timeZone: 'Asia/Dhaka', ...options },

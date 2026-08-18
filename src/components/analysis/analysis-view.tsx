@@ -35,14 +35,19 @@ import {
   crossCorrelation,
 } from '@/lib/correlation';
 import { getMetric, liveMetrics, metrics, type MetricKey } from '@/lib/metrics';
+import { AtmosphericCard } from './atmospheric-card';
 import { CorrelationGrid } from './correlation-grid';
 import { DailySummaryTable } from './daily-summary-table';
 import { DiurnalChart } from './diurnal-chart';
 import { LagChart } from './lag-chart';
 import { MoistureRainOverlay } from './moisture-rain-overlay';
 import { OutlierReview } from './outlier-review';
+import { PenAgreementCard } from './pen-agreement-card';
 import { QualityPanel } from './quality-panel';
 import { SalinityCard } from './salinity-card';
+import { SoilAirDeltaCard } from './soil-air-delta-card';
+import { TdsScaleCard } from './tds-scale-card';
+import { WetSpellCard } from './wet-spell-card';
 
 /** Metrics with a genuine daily cycle worth profiling. */
 const DIURNAL_KEYS: MetricKey[] = ['soil_temp_c', 'air_temp_c', 'rh'];
@@ -184,13 +189,29 @@ export function AnalysisView() {
             <LagChart points={lagPoints} />
           </div>
 
+          {/*
+            Derived quantities sit after the measured ones on purpose. Nothing
+            below this point was read off a sensor; it is all computed from the
+            columns above, and the reading order should make that plain.
+          */}
+          <AtmosphericCard readings={readings} />
+
+          <div className="grid gap-4 xl:grid-cols-2">
+            <SoilAirDeltaCard readings={readings} />
+            <WetSpellCard readings={readings} />
+          </div>
+
           <CorrelationGrid
             cells={cells}
             keys={correlationKeys}
             coverage={cover}
           />
 
+          <TdsScaleCard references={referenceQuery.data?.rows ?? []} />
+
           <SalinityCard references={referenceQuery.data?.rows ?? []} />
+
+          <PenAgreementCard references={referenceQuery.data?.rows ?? []} />
 
           <div className="grid gap-4 xl:grid-cols-2">
             <Card>

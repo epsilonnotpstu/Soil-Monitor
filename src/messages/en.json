@@ -1,6 +1,6 @@
 {
   "app": {
-    "name": "Mrittika",
+    "name": "P@SN",
     "tagline": "Soil and water monitoring",
     "institution": "Patuakhali Science and Technology University",
     "skipToContent": "Skip to content"
@@ -19,11 +19,6 @@
     "light": "Light",
     "dark": "Dark",
     "system": "System"
-  },
-  "locale": {
-    "label": "Language",
-    "bn": "বাংলা",
-    "en": "English"
   },
   "status": {
     "label": "Node status",
@@ -104,7 +99,8 @@
   },
   "dashboard": {
     "title": "Dashboard",
-    "subtitle": "Latest readings and the selected window"
+    "subtitle": "Latest readings and the selected window",
+    "readingsTitle": "Sensor readings"
   },
   "card": {
     "change": "Change since the previous reading",
@@ -117,7 +113,11 @@
     "noDataInWindow": "No readings in the selected range.",
     "showingAll": "{total} readings",
     "decimated": "Showing {shown} of {total} readings. Peaks are preserved; analysis and export always use every reading.",
-    "multipleScales": "More than two units are shown. Only two axes are drawn — read exact values from the crosshair."
+    "multipleScales": "More than two units are shown. Only two axes are drawn — read exact values from the crosshair.",
+    "noSeriesData": "No readings",
+    "perSensorTitle": "Per-sensor trends",
+    "perSensorNote": "One chart per sensor over the selected window, on its own axis. Gaps are left as gaps.",
+    "perSensorEmpty": "No sensor reported in the selected window."
   },
   "range": {
     "label": "Time range",
@@ -157,11 +157,14 @@
   },
   "settings": {
     "title": "Settings",
-    "numerals": {
-      "label": "Numerals",
-      "description": "Western digits align better in tables, axes and cards. Bengali digits suit running text.",
-      "western": "0123",
-      "bengali": "০১২৩"
+    "tdsScale": {
+      "442": "442",
+      "label": "PCD-431 TDS scale",
+      "description": "A conductivity meter does not measure TDS — it measures EC and multiplies by a factor. 0.5 on the NaCl scale, 0.7 on the “442” scale. The two differ by 40%.",
+      "unconfirmed": "Unconfirmed",
+      "nacl": "NaCl",
+      "unset": "Nothing scale-dependent is shown until this is confirmed. Check the meter’s setting — or read the scale measured from the data on the analysis page.",
+      "set": "This factor is used to derive TDS and ppt from EC. It is recorded on the Assumptions sheet of every export."
     }
   },
   "time": {
@@ -351,7 +354,48 @@
     "colValue": "Value",
     "colLocalMedian": "Local median",
     "colDeviation": "Deviation",
-    "colRow": "Row"
+    "colRow": "Row",
+    "atmosphericTitle": "Atmospheric conditions",
+    "atmosphericNote": "Computed from air temperature and relative humidity — not measured. Each formula is named under its value.",
+    "atmosphericCaveat": "No manufacturer accuracy figure for the node’s air/RH sensor is recorded anywhere in this project, so no uncertainty band is claimed here. The formulae are precise; how precise the inputs are is unknown.",
+    "atmosphericNoData": "No readings in this window carry both air temperature and humidity.",
+    "atmosphericAt": "from the reading at {time}",
+    "deltaTitle": "Soil against air temperature",
+    "deltaNote": "Soil minus air. Negative by day and positive by night is the expected pattern, because soil has thermal mass. A difference that sits near zero all the time suggests the probe is not buried.",
+    "deltaNoData": "Not enough readings carry both soil and air temperature together.",
+    "deltaSummary": "mean {mean} °C · min {min} °C · max {max} °C · n = {n}",
+    "spellTitle": "Wet and dry spells",
+    "spellNote": "Counted from the node’s own rain state. A gap in the readings ends a spell — time nobody observed is never claimed.",
+    "spellNoDepth": "This is a surface wetness board, not a rain gauge. How many millimetres fell cannot be told from it, and is claimed nowhere.",
+    "spellWetCount": "Wet spells",
+    "spellDryCount": "Dry spells",
+    "spellLongestWet": "Longest wet spell",
+    "spellLongestDry": "Longest dry spell",
+    "spellWetShare": "Wet share of observed time",
+    "spellObserved": "Time observed",
+    "spellNoData": "No rain state readings in this window.",
+    "scaleTitle": "TDS scale, measured from the data",
+    "scaleNote": "Every reference row carries EC and TDS from the same meter, so k = TDS ÷ EC falls straight out of the division. That is a measurement rather than an assumption — and it is the answer to the first open question in ASSUMPTIONS.",
+    "scaleInsufficient": "Not enough rows to measure it: {have} of {need}. At least {need} reference readings with both EC and TDS filled in are needed, with EC at or above {minEc} µS/cm.",
+    "scaleRecovered": "measured k = {k} · {n} rows · spread {spread}",
+    "scaleNearest": "This matches the {scale} scale.",
+    "scaleNoMatch": "This sits near neither published scale (0.5 or 0.7). The measured value is shown as it is, rather than forced into a name.",
+    "scaleInconsistent": "The rows disagree: spread {spread}, median {k}, {n} rows. The disagreement has not been averaged away. Check whether the meter’s setting changed mid-session, or a row was written down wrong.",
+    "scaleMatchesSetting": "This agrees with the scale chosen in settings.",
+    "scaleConflictsSetting": "Settings say {setting}, but the data says {measured}. One of the two is wrong — trust no TDS figure until they agree.",
+    "scaleSettingUnset": "The scale is still unconfirmed in settings. Read the measured value above and confirm it there.",
+    "colScaleEc": "EC (µS/cm)",
+    "colScaleTds": "TDS (ppm)",
+    "colScaleK": "k",
+    "penTitle": "Salinity pen against the PCD-431",
+    "penNote": "What the pen read, against the ppt implied by the PCD-431’s EC. ASSUMPTIONS names the PCD-431 as the figure to trust, so it is the predictor.",
+    "penNeedsScale": "Deriving ppt from EC needs the meter’s TDS scale. Confirm it in settings first.",
+    "penNoData": "No reference reading carries both a PCD-431 EC and a pen reading.",
+    "penExcluded": "{count} reading(s) excluded for sitting below the pen’s calibrated span (P1 = 7 ppt).",
+    "penIncludeBelow": "Include readings below the calibrated span",
+    "penBelowSpanNote": "A 1:5 extract usually falls between 0 and 0.5 ppt, an order of magnitude below P1, where the pen is extrapolating. Excluded by default — never blocked.",
+    "colPenDerived": "From PCD-431 (ppt)",
+    "colPenRead": "Pen (ppt)"
   },
   "salinity": {
     "caveat": "Class bands are defined for a saturation extract (ECe). A 1:5 extract reads roughly 5–14× lower, so applying them to a 1:5 reading directly would understate salinity by close to an order of magnitude.",
@@ -380,7 +424,30 @@
       "irrigation_water": "Irrigation water",
       "pond_water": "Pond water",
       "groundwater": "Groundwater"
-    }
+    },
+    "osmoticLabel": "Osmotic potential",
+    "osmotic": "≈ {value} MPa",
+    "osmoticNote": "USDA Handbook 60 (Richards, 1954): about 0.36 atm per dS/m of ECe. Shown only where ECe was classified — that is, where a texture was stated.",
+    "waterTitle": "Water quality",
+    "waterNote": "Published scales for irrigation, pond and groundwater. The soil ECe bands do not apply here, so two separate schemes are used instead.",
+    "waterRestrictionLabel": "FAO-29 · restriction on use",
+    "waterHazardLabel": "USSL · salinity hazard class",
+    "waterNoSodium": "Salinity hazard only. Sodium hazard (SAR, S1–S4) needs individual cation concentrations, which no instrument in this study measures — so it is not shown low, it is not shown at all.",
+    "restriction": {
+      "none": "No restriction",
+      "slight_to_moderate": "Slight to moderate restriction",
+      "severe": "Severe restriction"
+    },
+    "hazard": {
+      "c1": "C1 · low",
+      "c2": "C2 · medium",
+      "c3": "C3 · high",
+      "c4": "C4 · very high"
+    },
+    "tempMismatchTitle": "Meter temperatures disagree",
+    "tempMismatch": "row {id} · PCD-431 {pcd} °C · pen {pen} °C · difference {diff} °C",
+    "tempMismatchNote": "Both probes were in the same beaker, so a difference beyond {tolerance} °C means they were not in the same sample state, or something was written down wrong. No correction is applied to EC — the PCD-431 has ATC, and correcting a second time would make the result wrong.",
+    "tempMismatchNone": "No meaningful disagreement between the two meters."
   },
   "records": {
     "datasetLabel": "Dataset",
@@ -393,7 +460,7 @@
     "detailTitle": "Row {id}",
     "rowCount": "Showing {shown} of {total} rows",
     "exportNote": "Exports honour these filters and always include hidden columns.",
-    "exportTitle": "Mrittika export",
+    "exportTitle": "P@SN export",
     "exportFailed": "Could not save the file."
   },
   "figure": {
@@ -407,5 +474,27 @@
     "offlineWithCache": "No connection. Showing the last data fetched {age} ago — it is not live.",
     "offlineNoCache": "No connection, and nothing cached yet.",
     "apiBaseMissing": "This build has no API address. NEXT_PUBLIC_API_BASE was empty when it was built, so it cannot reach the server. Rebuild with the deployed Vercel URL."
+  },
+  "derived": {
+    "dewPoint": {
+      "label": "Dew point",
+      "full": "Dew point",
+      "basis": "Magnus form with Alduchov & Eskridge (1996) coefficients, from air temperature and relative humidity."
+    },
+    "vpd": {
+      "label": "VPD",
+      "full": "Vapour pressure deficit",
+      "basis": "FAO-56 equations 11 and 19 (Tetens): es − ea."
+    },
+    "absoluteHumidity": {
+      "label": "Absolute humidity",
+      "full": "Absolute humidity",
+      "basis": "Ideal gas law, ρv = e ÷ (Rv·T). Needs no barometric pressure assumption."
+    },
+    "soilAirDelta": {
+      "label": "Soil − air",
+      "full": "Soil minus air temperature",
+      "basis": "Definitional subtraction — no constant, no assumption."
+    }
   }
 }

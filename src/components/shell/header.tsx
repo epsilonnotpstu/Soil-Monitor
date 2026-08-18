@@ -2,11 +2,9 @@
 
 import { Settings } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { Suspense } from 'react';
 import { ThemeToggle } from '@/components/theme/theme-toggle';
 import { Button } from '@/components/ui/button';
 import { Link } from '@/i18n/navigation';
-import { LocaleSwitcher } from './locale-switcher';
 import { StatusIndicator } from './status-indicator';
 
 export function Header() {
@@ -23,10 +21,6 @@ export function Header() {
       <StatusIndicator className="min-w-0 flex-1" />
 
       <div className="flex shrink-0 items-center gap-1">
-        {/* useSearchParams needs a boundary so the static export can prerender. */}
-        <Suspense fallback={<div className="size-9" />}>
-          <LocaleSwitcher />
-        </Suspense>
         <ThemeToggle />
         <Button variant="ghost" size="icon" asChild aria-label={t('settings')}>
           <Link href="/settings">

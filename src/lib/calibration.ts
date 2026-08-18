@@ -219,7 +219,7 @@ export function firmwareConstants(
   meta: { name: string; createdIso: string },
 ): string {
   const header = [
-    `// Mrittika calibration: ${meta.name}`,
+    `// P@SN calibration: ${meta.name}`,
     `// ${meta.createdIso}`,
     `// n = ${result.n}, R2 = ${result.r2.toFixed(4)}, RMSE = ${result.rmse.toFixed(3)} %`,
     `// fitted over reference moisture ${result.min.toFixed(1)}-${result.max.toFixed(1)} % (span ${result.span.toFixed(1)} pp)`,

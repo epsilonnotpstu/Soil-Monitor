@@ -1,7 +1,12 @@
-# Mrittika · মৃত্তিকা
+# P@SN · P@SN
 
-A bilingual (বাংলা / English) monitoring and analysis dashboard for a field
-soil-and-water sensor project at **Patuakhali Science and Technology University**.
+An English monitoring and analysis dashboard for a field soil-and-water sensor
+project at **Patuakhali Science and Technology University**.
+
+The app shipped bilingual বাংলা/English; the Bengali half was removed on the
+supervisor's instruction. The `[locale]` routing is kept with a single locale,
+because it is what puts a correct `lang` on `<html>` before first paint and what
+the Capacitor export resolves routes against.
 
 A two-board sensor node (ESP8266 + Arduino Uno) pushes readings into a Google
 Sheet every 30 seconds. Three handheld laboratory reference meters are read by
@@ -30,7 +35,7 @@ silently rendered as a zero.
 | Motion | Motion (Framer) |
 | Statistics | simple-statistics |
 | Validation | Zod at every boundary; types inferred from schemas |
-| i18n | next-intl, route-based `/bn` and `/en` |
+| i18n | next-intl, single locale, route-based `/en` |
 | Tests | Vitest |
 | Mobile | Capacitor, Android |
 
@@ -39,7 +44,7 @@ silently rendered as a zero.
 ```bash
 npm install
 cp .env.example .env.local     # then fill in APPS_SCRIPT_URL and APPS_SCRIPT_TOKEN
-npm run dev                    # http://localhost:3000 → redirects to /bn
+npm run dev                    # http://localhost:3000 → redirects to /en
 ```
 
 The app runs without credentials: data routes answer `503 NOT_CONFIGURED` and the

@@ -9,7 +9,7 @@ import androidx.webkit.WebViewFeature;
 import com.getcapacitor.BridgeActivity;
 
 /**
- * Mrittika's Android host.
+ * P@SN's Android host.
  *
  * The only thing added to Capacitor's default is dark-mode reporting. Without
  * it the WebView answers "light" to prefers-color-scheme no matter what the

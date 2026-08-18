@@ -33,6 +33,7 @@ import {
 import { LocationSwitcher } from './location-switcher';
 import { RangeSelector } from './range-selector';
 import { RefreshControl } from './refresh-control';
+import { SensorTrends } from './sensor-trends';
 import { SeriesToggles } from './series-toggles';
 
 export function DashboardView() {
@@ -156,7 +157,8 @@ export function DashboardView() {
         />
       </div>
 
-      <section aria-label={t('title')}>
+      <section aria-label={t('readingsTitle')}>
+        <h2 className="mb-3 text-sm font-semibold">{t('readingsTitle')}</h2>
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
           {readings.isPending && rows.length === 0
             ? metrics.map((metric) => <MetricCardSkeleton key={metric.key} />)
@@ -181,6 +183,13 @@ export function DashboardView() {
               })}
         </div>
       </section>
+
+      {/*
+        Directly under the readings, as asked: each sensor's own trace on its
+        own axis. The combined chart below keeps answering the different
+        question of how the series move against one another.
+      */}
+      <SensorTrends readings={rows} />
 
       <Card>
         <div className="flex flex-wrap items-start justify-between gap-3 border-b border-border p-4">

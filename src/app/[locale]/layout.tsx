@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from 'next';
-import { Inter, JetBrains_Mono, Noto_Sans_Bengali } from 'next/font/google';
+import { Inter, JetBrains_Mono } from 'next/font/google';
 import { hasLocale, NextIntlClientProvider } from 'next-intl';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { notFound } from 'next/navigation';
@@ -13,21 +13,13 @@ import '../globals.css';
 
 /**
  * The root layout sits under the `[locale]` segment so `<html lang>` is correct
- * on first paint rather than corrected after hydration. Screen readers pick the
- * wrong voice for the whole document otherwise, and Bengali read with English
- * phonetics is unintelligible.
+ * on first paint rather than corrected after hydration, and so the Capacitor
+ * export can resolve every route by prefix.
  */
 
 const inter = Inter({
   subsets: ['latin'],
   variable: '--font-inter',
-  display: 'swap',
-});
-
-const notoBengali = Noto_Sans_Bengali({
-  subsets: ['bengali'],
-  weight: ['400', '500', '600'],
-  variable: '--font-bengali',
   display: 'swap',
 });
 
@@ -42,7 +34,7 @@ export function generateStaticParams() {
   return routing.locales.map((locale) => ({ locale }));
 }
 
-/** Both locales are known at build time; anything else is a 404, not a render. */
+/** The locale set is known at build time; anything else is a 404, not a render. */
 export const dynamicParams = false;
 
 export async function generateMetadata({
@@ -88,7 +80,7 @@ export default async function LocaleLayout({
   return (
     <html
       lang={locale}
-      className={`${inter.variable} ${notoBengali.variable} ${jetbrains.variable}`}
+      className={`${inter.variable} ${jetbrains.variable}`}
       suppressHydrationWarning
     >
       <head>

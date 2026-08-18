@@ -1,4 +1,4 @@
-# Deploying Mrittika
+# Deploying P@SN
 
 Do these in order. Steps 1–3 are prerequisites; the app will run without them but
 will not be able to reach any data.
@@ -98,8 +98,8 @@ client import fails the build instead of leaking.
 ### Deploy and check
 
 ```
-GET https://<app>.vercel.app/            → 307 to /bn
-GET https://<app>.vercel.app/bn          → 200, <html lang="bn">
+GET https://<app>.vercel.app/            → 307 to /en
+GET https://<app>.vercel.app/en          → 200, <html lang="en">
 GET https://<app>.vercel.app/en          → 200, <html lang="en">
 GET https://<app>.vercel.app/api/health  → 200 with espRows and lastWrite
 ```
@@ -180,5 +180,5 @@ extract understates salinity by close to an order of magnitude.
   normalisation, CSV escaping and sorting
 - Both builds; the static export emits no `api` directory
 - Live round trip against your sheet, including a written reference row
-- The Android app on a physical device: Bengali by default, real data, no
+- The Android app on a physical device: real data, no
   duplication, no renderer crashes

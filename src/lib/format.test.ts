@@ -10,9 +10,9 @@ import {
   localeWithNumerals,
 } from './format';
 
-const en = { tag: 'en-GB', numerals: 'western' } as const;
-const bnWestern = { tag: 'bn-BD', numerals: 'western' } as const;
-const bnBengali = { tag: 'bn-BD', numerals: 'bengali' } as const;
+const en = { tag: 'en-GB' } as const;
+/* A second tag, only to prove the digits stay Latin whatever the locale is. */
+const other = { tag: 'bn-BD' } as const;
 
 describe('missing values', () => {
   it('renders an em dash, never a zero', () => {
@@ -32,17 +32,16 @@ describe('missing values', () => {
 });
 
 describe('numeral systems', () => {
-  it('builds the right locale extension', () => {
-    expect(localeWithNumerals('bn-BD', 'bengali')).toBe('bn-BD-u-nu-beng');
-    expect(localeWithNumerals('bn-BD', 'western')).toBe('bn-BD-u-nu-latn');
+  it('pins the numbering system to Latin', () => {
+    expect(localeWithNumerals('en-GB')).toBe('en-GB-u-nu-latn');
+    expect(localeWithNumerals('bn-BD')).toBe('bn-BD-u-nu-latn');
   });
 
-  it('keeps Western digits in Bengali by default', () => {
-    expect(formatReading(38.2, 1, bnWestern)).toBe('38.2');
-  });
-
-  it('switches to Bengali digits when asked', () => {
-    expect(formatReading(38.2, 1, bnBengali)).toBe('৩৮.২');
+  it('keeps Latin digits whatever the locale would default to', () => {
+    // Every number in this app sits in a card, an axis or a table column, and
+    // the numeric treatment depends on digits holding their column.
+    expect(formatReading(38.2, 1, other)).toBe('38.2');
+    expect(formatReading(38.2, 1, en)).toBe('38.2');
   });
 });
 
@@ -84,8 +83,8 @@ describe('formatDuration', () => {
   });
 
   it('localises the unit into Bengali', () => {
-    expect(formatDuration(36_000, bnWestern)).not.toBe('10 hours');
-    expect(formatDuration(36_000, bnWestern)).toMatch(/10/);
+    expect(formatDuration(36_000, other)).not.toBe('10 hours');
+    expect(formatDuration(36_000, other)).toMatch(/10/);
   });
 });
 

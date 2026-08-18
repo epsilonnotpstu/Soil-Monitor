@@ -1,7 +1,7 @@
 # The Android app
 
 Capacitor wrapping a static export of the same UI. App id `bd.edu.pstu.mrittika`,
-name **Mrittika**, `webDir: out`.
+name **P@SN**, `webDir: out`.
 
 ## Build it
 
@@ -41,7 +41,7 @@ use HTTPS.
 |---|---|---|
 | Query cache persisted | `components/providers/query-provider.tsx` | Survives relaunch for 7 days, so opening without a network shows the last readings |
 | Offline banner with cache age | `components/shell/offline-banner.tsx` | Stale data presented as current is worse than none, so the age is always stated |
-| Preferences in SharedPreferences | `lib/storage.ts` | Android can clear a WebView's localStorage under storage pressure; language and theme survive it |
+| Preferences in SharedPreferences | `lib/storage.ts` | Android can clear a WebView's localStorage under storage pressure; theme and meter settings survive it |
 | Hardware back follows history | `components/providers/native-provider.tsx` | Capacitor's default closes the app from anywhere; this steps back and exits only from the root |
 | Refetch on resume | same | `refetchOnWindowFocus` does not fire for an Android resume |
 | Status bar follows theme | same | Otherwise dark text sits on a dark bar |
@@ -133,7 +133,7 @@ build. Then `npm run android:release`.
 ### Directory URLs do not resolve to index.html
 
 Capacitor's asset server does not do what a web server does: a request for
-`/bn/settings/` is **not** resolved to `/bn/settings/index.html`. It serves the
+`/en/settings/` is **not** resolved to `/en/settings/index.html`. It serves the
 root document instead. Because every route in this app lives under a locale
 prefix and `trailingSlash` is on, that affects every hard load of a deep link —
 in-app navigation is fine, since the Next router never re-requests the document.
@@ -144,7 +144,7 @@ path that already carries a locale, so a serving fault shows as a blank screen �
 diagnosable — rather than as an endless redirect, which is not.
 
 This was found by running the APK, not by reading the code. The first symptom was
-`https://localhost/bn/bn/bn/bn/...` in logcat.
+`https://localhost/en/en/en/en/...` in logcat.
 
 ### `prefers-color-scheme` reports light regardless of the device
 
@@ -160,7 +160,7 @@ means adding `androidx.webkit` and calling
 ## Verified on this machine
 
 - Debug APK builds: `android/app/build/outputs/apk/debug/app-debug.apk`, ~5.9 MB
-- 134 web assets bundled, both locales present
+- Web assets bundled, the single `en` locale present
 - **No `api` directory in the bundle** — the export excludes route handlers, and
   this is the check to repeat if `next.config.ts` is ever touched
 - App id and name correct in `assets/capacitor.config.json`
@@ -170,10 +170,10 @@ means adding `androidx.webkit` and calling
 Installed on a connected Redmi (`veux`, Android 13) over adb and driven through
 the WebView debugging socket:
 
-- Cold start after `pm clear` opens `/bn/index.html` — Bengali by default
+- Cold start after `pm clear` opens `/en/index.html`
 - Real data loads: 54 API calls to the LAN dev server, all 200
-- Bengali UI renders correctly, including the bottom tab bar and the metric cards
-- Deep routes render after the directory-URL fix (`/en/compare/`, `/bn/settings/`)
+- The UI renders correctly, including the bottom tab bar and the metric cards
+- Deep routes render after the directory-URL fix (`/en/compare/`, `/en/settings/`)
 - No renderer crashes and no JavaScript errors in logcat
 - Preferences persist to `shared_prefs/CapacitorStorage.xml`, and the query cache
   with them

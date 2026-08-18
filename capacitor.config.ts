@@ -14,7 +14,7 @@ import type { CapacitorConfig } from '@capacitor/cli';
  */
 const config: CapacitorConfig = {
   appId: 'bd.edu.pstu.mrittika',
-  appName: 'Mrittika',
+  appName: 'P@SN',
   webDir: 'out',
 
   android: {

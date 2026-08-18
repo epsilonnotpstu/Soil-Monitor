@@ -60,7 +60,7 @@ export function QueryProvider({ children }: { children: React.ReactNode }) {
   const [persister] = useState(() =>
     createAsyncStoragePersister({
       storage: queryCacheStorage,
-      key: 'mrittika.query-cache',
+      key: 'pasn.query-cache',
       throttleTime: 2000,
     }),
   );

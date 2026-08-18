@@ -11,7 +11,7 @@ import { isNative } from './native';
  *
  * Why not just localStorage on Android? It works, but Android can clear a
  * WebView's local storage under storage pressure, and losing the user's chosen
- * language and numerals on a low-storage phone is exactly the sort of small
+ * theme and meter settings on a low-storage phone is exactly the sort of small
  * betrayal that makes an app feel unreliable. Preferences is backed by
  * SharedPreferences and survives.
  *
@@ -50,10 +50,10 @@ export const store: PreferenceStore = {
       /*
        * Written to localStorage on every platform, including native.
        *
-       * The entry document that redirects to the stored locale is plain HTML
-       * loaded before any Capacitor plugin exists, so localStorage is the only
-       * store it can read. Skipping it here meant a device always reopened in
-       * the default language however many times the user had switched.
+       * The entry document that resolves the opening route is plain HTML loaded
+       * before any Capacitor plugin exists, so localStorage is the only store
+       * it can read. Skipping it here meant a device ignored anything written
+       * only through Preferences.
        */
       window.localStorage.setItem(key, value);
     } catch {
@@ -86,9 +86,9 @@ export const store: PreferenceStore = {
 };
 
 export const STORAGE_KEYS = {
-  theme: 'mrittika.theme',
-  locale: 'mrittika.locale',
-  numerals: 'mrittika.numerals',
+  theme: 'pasn.theme',
+  locale: 'pasn.locale',
+  tdsScale: 'pasn.tdsScale',
 } as const;
 
 /**

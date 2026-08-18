@@ -1,6 +1,6 @@
 # Assumptions, constants and thresholds
 
-Every hardcoded number in Mrittika is listed here with its basis. Nothing is
+Every hardcoded number in P@SN is listed here with its basis. Nothing is
 buried in a comment, because these numbers end up in a thesis and each one has to
 survive a question from an examiner.
 
@@ -40,6 +40,40 @@ factor that depends on which salt mixture it assumes.
 The scale is never assumed by the app — it is carried explicitly through every
 call. **Confirm which scale the PCD-431 is configured for before using any TDS
 figure in the thesis**; the two differ by 40%.
+
+The setting lives in Settings → *PCD-431 TDS scale* and defaults to
+**unconfirmed**, which is a real state rather than a missing value. While it is
+unconfirmed, every scale-dependent figure declines to render and says why. A
+missing TDS number is recoverable; one that is quietly 40% wrong is not.
+
+### 2a. Recovering the scale from the data — measurement, not assumption
+
+Implemented in `src/lib/tds-scale.ts`, tested in `src/lib/tds-scale.test.ts`.
+
+The app cannot ask the meter which factor it uses, but it does not have to. Every
+reference row carries `pcd_431_ec_us_cm` and `pcd_431_tds_ppm` from the same
+instrument on the same sample, so
+
+```
+k = TDS (ppm) ÷ EC (µS/cm)
+```
+
+falls straight out of the division. The meter's absolute accuracy cancels
+entirely, because both numbers are the same measurement scaled by a constant.
+
+| Constant | Value | Kind |
+|---|---|---|
+| Minimum EC for a usable ratio | 20 µS/cm | **Derived.** At 1 µS/cm display resolution the quantisation uncertainty in k is about k/E, so 20 µS/cm gives ±0.025 — an order of magnitude below the 0.20 gap between the two scales. |
+| Minimum rows | 3 | Judgement. One row is arithmetically sufficient; three stops a single transposed digit from settling the question. |
+| Agreement spread | 0.05 | Judgement. A quarter of the 0.20 gap. Beyond it the rows are reported as disagreeing rather than averaged into a factor that is neither scale. |
+| Scale match tolerance | 0.05 | Judgement. A measured k outside it is reported unlabelled rather than forced into a published name. |
+
+The point estimate is the **median** of the per-row ratios, not the mean: at
+three or four rows a single mistyped digit moves a mean far enough to cross
+between the two scales.
+
+The card on the analysis page also compares the measured factor against the
+setting. If they disagree, one of them is wrong, and it says so.
 
 ## 3. Instrument accuracy — manufacturer
 
@@ -129,6 +163,129 @@ without stating the sample basis, and a 1:5 reading with no texture returns
 Worked example from the test suite: 0.4 dS/m in a 1:5 extract on loam is ~3.2
 dS/m ECe — *slightly saline*. Classifying the raw 0.4 would have called it
 *non-saline*, wrong by a whole class.
+
+## 5a. Osmotic potential — published relation
+
+Implemented in `src/lib/units.ts`, tested in `src/lib/units.test.ts`.
+
+```
+ψo (MPa) = −0.36 × 0.101325 × ECe (dS/m)  ≈  −0.036 × ECe
+```
+
+USDA Agriculture Handbook 60 (Richards, 1954): osmotic pressure in atmospheres
+is approximately 0.36 × EC in mmhos/cm, and mmhos/cm is dS/m under its old name.
+1 atm = 0.101325 MPa is definitional. The 0.36 is an empirical fit across the
+salt mixtures found in saturation extracts, not a physical identity.
+
+It takes **ECe**, and in the UI it is computed only where `classifySalinity`
+returned a real class — that is, where a texture was stated. It therefore
+inherits the 1:5 guardrail rather than offering a second doorway around it.
+
+## 5b. Water quality — published bands, and one deliberate silence
+
+Implemented in `src/lib/units.ts` as `classifyIrrigationWater`.
+
+The ECe bands in §4 do not apply to water, which is why `classifySalinity`
+returns `not_applicable` for a water sample. The bands that *do* apply:
+
+**FAO-29** (Ayers & Westcot, 1985, Table 1) — degree of restriction on use from
+salinity, by ECw:
+
+| ECw (dS/m) | Restriction |
+|---|---|
+| < 0.7 | None |
+| 0.7–3.0 | Slight to moderate |
+| > 3.0 | Severe |
+
+**USSL** (Richards, 1954, Handbook 60) — salinity hazard class by EC at 25 °C:
+
+| EC (µS/cm) | Class |
+|---|---|
+| < 250 | C1, low |
+| 250–750 | C2, medium |
+| 750–2250 | C3, high |
+| > 2250 | C4, very high |
+
+Both are reported, because neither subsumes the other.
+
+**Sodium hazard is not reported at all** — not as a low value, not as a dash
+with a footnote. SAR and the S1–S4 half of the USSL diagram need individual
+cation concentrations in meq/L. EC gives total ionic strength and can never
+yield composition, and the published EC→SAR regressions are specific to a
+region and a water source. There is no defensible number here, so there is no
+number.
+
+## 5c. Meter temperature cross-check — judgement
+
+Implemented in `src/lib/meter-agreement.ts`.
+
+| Constant | Value | Reasoning |
+|---|---|---|
+| `METER_TEMP_TOLERANCE_C` | 2 °C | Judgement; neither meter publishes a temperature accuracy, so no derivation is available. Both probes sit in the same beaker, so a wider difference means they were not in the same sample state, or a value was written into the wrong column. |
+
+Rows beyond the tolerance are **flagged, never corrected**.
+
+**No temperature compensation is applied to EC anywhere in this app.** The
+PCD-431 has ATC, so a second correction on top of its own would double-correct.
+That is the only defensible use of these two previously unused columns: a
+consistency check, and nothing more.
+
+## 5d. Atmospheric quantities — published formulae
+
+Implemented in `src/lib/atmospheric.ts`, tested in
+`src/lib/atmospheric.test.ts`, registered in `src/lib/derived.ts`.
+
+None of these is measured. All come from `air_temp_c` and `rh`, which the node
+already writes, plus `soil_temp_c` for the last one.
+
+| Quantity | Formula | Kind |
+|---|---|---|
+| Saturation vapour pressure | es = 0.6108 · exp(17.27·T / (T + 237.3)) kPa | Tetens, FAO-56 eq. 11 |
+| Actual vapour pressure | ea = es · RH/100 | FAO-56 eq. 19 |
+| Vapour pressure deficit | VPD = es − ea | Definitional from the two above |
+| Dew point | Magnus form, a = 17.625, b = 243.04 °C | Alduchov & Eskridge (1996); formula error ±0.35 °C |
+| Absolute humidity | ρv = e / (Rv·T), Rv = 461.5 J·kg⁻¹·K⁻¹ | Ideal gas law |
+| Soil − air temperature | soil_temp_c − air_temp_c | Definitional |
+
+Two different sets of coefficients appear on purpose: Tetens (17.27 / 237.3) for
+the FAO-56 vapour-pressure chain, and the modern Magnus pair (17.625 / 243.04)
+for the dew point. They serve different jobs and are not interchangeable.
+
+**Validity window: −40 to +50 °C, and 0 < RH ≤ 100%.** Outside it the result is
+`null`, not an extrapolation. RH of exactly 0 is rejected rather than clamped —
+the dew point of perfectly dry air is negative infinity, and a sensor reporting
+0% RH in coastal Bangladesh is faulty, not arid.
+
+**No uncertainty band is claimed for any of these.** The formulae are accurate
+to fractions of a degree, but no manufacturer accuracy figure for the node's
+air/RH sensor is recorded anywhere in this project, so a band would describe the
+arithmetic rather than the measurement. Same rule as `instruments.ts`: a missing
+band beats an invented one.
+
+Absolute humidity is offered and **mixing ratio and specific humidity are not**,
+because vapour pressure is already an absolute pressure while those two need a
+barometric pressure the node has no sensor for.
+
+## 5e. Wet and dry spells — rules, not thresholds
+
+Implemented in `src/lib/wet-spells.ts`, tested in `src/lib/wet-spells.test.ts`.
+
+Built from the categorical `rain_state` column (`Dry` / `Damp` / `Wet`), which
+was already written on every row and already shaded behind the moisture chart,
+but never counted.
+
+| Rule | Basis |
+|---|---|
+| `Damp` and `Wet` are one state | Both mean the surface is not dry |
+| A gap beyond `CHART_GAP_SECONDS` (300 s) ends a spell | Carrying a spell across a six-hour hole asserts that the surface stayed wet through hours nobody observed |
+| A blank `rain_state` ends the spell and starts nothing | Treating unknown as dry would manufacture dry spells out of missing data |
+| An unrecognised label is treated as unknown | Better than folding it into a bucket it may not belong to |
+| Duration is measured first reading to last | So an isolated single reading has a duration of zero. The write interval is a documented expectation, not a measurement; the reading count is reported alongside so a one-sample spell stays visible |
+| The wet share denominator is **observed** time | Not wall-clock time. The node is unpowered for hours at a stretch |
+
+**No rainfall depth, ever.** The board is a surface wetness sensor, not a tipping
+bucket. Nothing in this module produces a millimetre figure and nothing
+downstream should invent one.
 
 ## 6. Timekeeping — judgement
 
@@ -224,9 +381,28 @@ compiler enforce the distinction rather than trusting discipline.
 
 ---
 
+## Deliberately not computed
+
+Each of these is reachable from the columns in hand and is left out on purpose.
+Saying so here is cheaper than being asked in a defence why it is missing.
+
+| Not computed | Why |
+|---|---|
+| Growing degree days | Needs daily Tmax and Tmin. The node runs only while powered and on a hotspot — largely daytime — so a "daily minimum" from it is not a daily minimum, and GDD would come out systematically high. |
+| Reference evapotranspiration | Penman–Monteith needs net radiation, wind and pressure; none exist, and `light_lux` is dead. Hargreaves would inherit the same coverage bias. **VPD is the honest evaporative-demand figure this instrument set supports.** |
+| SAR, RSC, exchangeable sodium percentage | Need individual cation concentrations. EC gives total ionic strength and never composition. |
+| Rainfall depth, water balance, infiltration, runoff | No gauge measures depth. |
+| Soil moisture deficit, irrigation trigger | Need field capacity and permanent wilting point, both unmeasured — and the PMS-714's "%" basis (volumetric water content or a relative resistive index) is not established in this project. |
+| Practical salinity (PSS-78) from EC | Valid only for seawater composition at roughly 2–42 ppt. A 1:5 extract at 0.2 ppt is far outside it. |
+| Crop yield reduction (Maas–Hoffman) | The published constants are sound, but applying them to an ECe that is itself a midpoint-factor estimate from a 1:5 extract compounds a judgement into a confident-looking percentage. |
+| Thermal diffusivity, damping depth | Need two probe depths. There is one DS18B20. The soil/air amplitude ratio is reportable; diffusivity is not. |
+
 ## Open items to confirm
 
-- [ ] Which TDS scale (0.5 or 0.7) the PCD-431 is configured for
+- [ ] Which TDS scale (0.5 or 0.7) the PCD-431 is configured for — **now
+      measurable from the data** (§2a). Enter three or more reference readings
+      with both EC and TDS filled in and the analysis page reports the factor;
+      then confirm it in Settings.
 - [ ] Soil texture at each sampling point, so the 1:5 factor is chosen rather
       than defaulted
 - [ ] Whether the reference JSON keys derived from the documented header

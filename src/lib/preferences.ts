@@ -13,7 +13,7 @@ import { store } from './storage';
  * no mismatch and no flash.
  *
  * The store also stays in step across browser tabs via the `storage` event —
- * changing language on one tab updates the others.
+ * changing the theme on one tab updates the others.
  */
 
 const listeners = new Set<() => void>();
@@ -26,7 +26,7 @@ function subscribe(listener: () => void): () => void {
   listeners.add(listener);
 
   const onStorage = (event: StorageEvent) => {
-    if (event.key === null || event.key.startsWith('mrittika.')) listener();
+    if (event.key === null || event.key.startsWith('pasn.')) listener();
   };
 
   if (typeof window !== 'undefined') {

@@ -14,16 +14,14 @@ export default getRequestConfig(async ({ requestLocale }) => {
     locale,
     messages,
     /*
-     * The field site is in Bangladesh and every timestamp in the sheet describes
-     * something that happened there, so both locales format in Dhaka time. A
-     * reading shown in the viewer's local zone would silently disagree with the
-     * observer's field notes.
+     * Every timestamp in the sheet describes something that happened at the
+     * field site in Bangladesh, so the app formats in Dhaka time wherever it is
+     * opened. A reading shown in the viewer's local zone would silently
+     * disagree with the observer's own field notes.
      */
     timeZone: 'Asia/Dhaka',
     formats: {
       number: {
-        // Western digits by default even in Bengali: they align in tables and
-        // axes, and the settings toggle can switch prose to Bengali numerals.
         reading: { useGrouping: false, maximumFractionDigits: 2 },
       },
     },

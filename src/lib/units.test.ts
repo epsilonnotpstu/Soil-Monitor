@@ -1,9 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import {
+  classifyIrrigationWater,
   classifySalinity,
+  ecToPpt,
   ecToTds,
   extract15ToEce,
   microSiemensToDeciSiemens,
+  osmoticPotentialMPa,
   percentToPpt,
   ppmToPpt,
   pptToPercent,
@@ -42,6 +45,14 @@ describe('TDS conversions', () => {
   it('keeps a zero reading at zero rather than treating it as absent', () => {
     // A TDS probe in air reads 0. That is a real measurement, not a gap.
     expect(ecToTds(0, 'nacl')).toBe(0);
+  });
+
+  it('carries the scale through to ppt, like every other TDS figure', () => {
+    // 1000 µS/cm is 0.5 ppt on the NaCl scale and 0.7 ppt on the 442 scale.
+    // Getting this wrong is the same 40% error as getting TDS wrong.
+    expect(ecToPpt(1000, 'nacl')).toBeCloseTo(0.5, 10);
+    expect(ecToPpt(1000, '442')).toBeCloseTo(0.7, 10);
+    expect(ecToPpt(0, 'nacl')).toBe(0);
   });
 });
 
@@ -150,5 +161,57 @@ describe('salinity classification', () => {
     expect(raw.class).toBe('non_saline');
     expect(extract.eceDSm).toBe(6);
     expect(extract.class).toBe('moderately_saline');
+  });
+});
+
+describe('osmotic potential', () => {
+  it('matches the Handbook 60 relation', () => {
+    // 0.36 atm per dS/m, and 1 atm = 0.101325 MPa, so ~ -0.036 MPa per dS/m.
+    expect(osmoticPotentialMPa(1)).toBeCloseTo(-0.0365, 4);
+    expect(osmoticPotentialMPa(4)).toBeCloseTo(-0.1459, 4);
+  });
+
+  it('is never positive — dissolved salt lowers water potential', () => {
+    for (const ece of [0, 0.5, 2, 8, 16, 40]) {
+      expect(osmoticPotentialMPa(ece)).toBeLessThanOrEqual(0);
+    }
+  });
+
+  it('keeps salt-free water at zero rather than treating it as missing', () => {
+    expect(osmoticPotentialMPa(0)).toBe(-0);
+  });
+});
+
+describe('irrigation water quality', () => {
+  it('applies the FAO-29 restriction bands', () => {
+    expect(classifyIrrigationWater(500).restriction).toBe('none');
+    expect(classifyIrrigationWater(700).restriction).toBe('slight_to_moderate');
+    expect(classifyIrrigationWater(3000).restriction).toBe(
+      'slight_to_moderate',
+    );
+    expect(classifyIrrigationWater(3001).restriction).toBe('severe');
+  });
+
+  it('applies the USSL C1-C4 hazard classes', () => {
+    expect(classifyIrrigationWater(249).hazard).toBe('c1');
+    expect(classifyIrrigationWater(250).hazard).toBe('c2');
+    expect(classifyIrrigationWater(749).hazard).toBe('c2');
+    expect(classifyIrrigationWater(750).hazard).toBe('c3');
+    expect(classifyIrrigationWater(2249).hazard).toBe('c3');
+    expect(classifyIrrigationWater(2250).hazard).toBe('c4');
+  });
+
+  it('reports both schemes, because neither subsumes the other', () => {
+    const result = classifyIrrigationWater(1500);
+    expect(result.restriction).toBe('slight_to_moderate');
+    expect(result.hazard).toBe('c3');
+    expect(result.ecDSm).toBeCloseTo(1.5, 10);
+  });
+
+  it('never reports a sodium hazard, which nothing here measures', () => {
+    // The S1-S4 half of the USSL diagram needs individual cations. EC gives
+    // total ionic strength and can never yield SAR.
+    expect(classifyIrrigationWater(1500)).not.toHaveProperty('sodium');
+    expect(classifyIrrigationWater(1500)).not.toHaveProperty('sar');
   });
 });

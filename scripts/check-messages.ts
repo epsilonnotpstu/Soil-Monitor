@@ -1,9 +1,10 @@
 /**
  * Message parity check.
  *
- * A missing translation key must fail the build, not fall back silently to the
- * other language. Bengali is the default locale here; an English string
- * appearing mid-sentence in a Bengali view is the exact failure this prevents.
+ * A missing key must fail the build rather than render as its own dotted path.
+ * The app is English-only now, so this guards a single file — but it stays in
+ * `verify` because it is also what catches a key referenced from a component
+ * and never added to the bundle.
  *
  * Runs as `prebuild` for both targets and inside `npm run verify`.
  */
@@ -33,9 +34,9 @@ function readLocale(file: string): { locale: string; keys: Set<string> } {
 
 const files = readdirSync(MESSAGES_DIR).filter((f) => f.endsWith('.json'));
 
-if (files.length < 2) {
+if (files.length < 1) {
   process.stderr.write(
-    `check:messages — expected at least two locale files in src/messages, found ${files.length}\n`,
+    `check:messages — expected at least one locale file in src/messages, found ${files.length}\n`,
   );
   process.exit(1);
 }

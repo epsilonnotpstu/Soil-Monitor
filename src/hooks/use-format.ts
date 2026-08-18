@@ -2,7 +2,6 @@
 
 import { useLocale } from 'next-intl';
 import { useMemo } from 'react';
-import { useSettings } from '@/components/providers/settings-provider';
 import {
   formatAge,
   formatDateTime,
@@ -15,20 +14,18 @@ import {
 import { localeTags, type AppLocale } from '@/i18n/routing';
 
 /**
- * Formatting helpers bound to the active locale and numeral preference.
+ * Formatting helpers bound to the active locale.
  *
- * Components never construct an Intl formatter themselves — doing so would miss
- * the numeral setting and produce Western digits in a view the user asked to see
- * in Bengali.
+ * Components never construct an Intl formatter themselves; going through here
+ * is what keeps precision, the em-dash-for-missing rule and tabular digits
+ * consistent across every card, axis and table in the app.
  */
 export function useFormat() {
   const locale = useLocale() as AppLocale;
-  const { numerals } = useSettings();
 
   return useMemo(() => {
     const context: FormatContext = {
       tag: localeTags[locale] ?? 'en-GB',
-      numerals,
     };
 
     return {
@@ -48,5 +45,5 @@ export function useFormat() {
         options?: Intl.DateTimeFormatOptions,
       ) => formatDateTime(iso, context, options),
     };
-  }, [locale, numerals]);
+  }, [locale]);
 }

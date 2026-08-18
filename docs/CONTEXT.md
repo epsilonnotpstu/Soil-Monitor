@@ -1,4 +1,4 @@
-# Mrittika — project context
+# P@SN — project context
 
 Read this first. It is written for someone (or some model) picking the project up
 with no memory of how it got here. Everything below is current as of the last
@@ -8,8 +8,14 @@ session; where something is unverified it says so.
 
 ## 1. What this is, and what it is for
 
-**Mrittika** (মৃত্তিকা, "soil") is a bilingual বাংলা/English dashboard for an
-undergraduate thesis at **Patuakhali Science and Technology University**.
+**P@SN** is an English dashboard for an undergraduate thesis at **Patuakhali
+Science and Technology University**.
+
+It shipped bilingual বাংলা/English under the name Mrittika (মৃত্তিকা, "soil").
+Both were changed on the supervisor's instruction: the Bengali half was removed
+and the app renamed. `[locale]` routing survives with a single locale — it is
+what gives `<html lang>` on first paint and what the Capacitor export resolves
+routes against — so every URL is still prefixed `/en`.
 
 A two-board field node (ESP8266 + Arduino Uno) writes readings into a Google
 Sheet every 30 seconds. Three handheld laboratory meters are read by hand and
@@ -80,12 +86,12 @@ These were all found the hard way. Do not undo them.
 `npm run build:mobile`. **After touching `next.config.ts`, always check that
 `out/` contains no `api` directory.**
 
-**Capacitor does not resolve directory URLs.** A request for `/bn/settings/` is
-*not* served as `/bn/settings/index.html`; it falls back to the root document.
+**Capacitor does not resolve directory URLs.** A request for `/en/settings/` is
+*not* served as `/en/settings/index.html`; it falls back to the root document.
 `scripts/write-export-entry.ts` handles this by redirecting any path ending in
 `/` to `path + 'index.html'`, plus a guard so a serving fault degrades to a blank
 screen rather than an infinite redirect. The original symptom was
-`https://localhost/bn/bn/bn/bn/...` in logcat.
+`https://localhost/en/en/en/en/...` in logcat.
 
 **Do not gate rendering on an async native check.** A previous
 `PreferencesGate` held the tree until Capacitor Preferences loaded; the
@@ -181,7 +187,7 @@ exports, the correlation matrix and the quality panel all follow.
 ## 7. Commands
 
 ```bash
-npm run dev            # http://localhost:3000 → /bn
+npm run dev            # http://localhost:3000 → /en
 npm run verify         # messages + typecheck + lint + tests — run before every commit
 npm run build          # web
 npm run build:mobile   # static export to out/ + writes out/index.html
@@ -200,18 +206,32 @@ debug-only cleartext config lives in `android/app/src/debug/`.
 
 ## 8. Design language
 
-Field notebook meets laboratory instrument. Calm, dense, precise.
+Field notebook meets laboratory instrument — **in full colour since the
+supervisor asked for it.** Dense and precise, but no longer quiet.
 
 - Warm paper ground (`#FAF9F7`), not grey. Dark mode is **re-derived**, not
   inverted.
-- **One hue per metric**, used for its card accent, chart line, legend swatch and
-  table rule. Colour belongs to data only.
+- **One hue per metric, and one per navigation destination.** A hue identifies a
+  thing — a sensor, a section — and is used for its card ground, top rule,
+  label, value, chart stroke, legend swatch and table rule. It never decorates
+  and it never implies a verdict: a red card is the temperature sensor, not a
+  warning. Alarm states are carried by the status tokens and by words.
+- Each hue ships as four tokens, derived in `globals.css` rather than
+  hand-picked, so light and dark stay in step: `--x` (strokes and fills),
+  `--x-ink` (mixed toward `--text`, safe as text), `--x-tint` (mixed toward
+  `--surface`, a ground) and `--x-line` (mixed toward `--border`, a hairline).
+  Add a hue and you get all four.
+- A card goes grey only when there is genuinely nothing to show. **Staleness is
+  said in words**, not by draining colour — this node is stale most of the time
+  by design, and greying for it left the whole dashboard monochrome.
 - Separation by 1px hairline and background tone shift. **No drop shadows**
-  except popovers. No gradients anywhere.
+  except popovers. The one gradient in the app is the area fill under a
+  per-sensor panel chart, which is bounded by that metric's own axis and asserts
+  nothing.
 - All numerals in JetBrains Mono with `tabular-nums`, so digits hold their column
   as values update.
-- Bengali `line-height: 1.75` against English `1.55`. **Never a fixed pixel
-  height on a container holding translated text** — Bengali runs 20–40% longer.
+- **Never a fixed pixel height on a container holding text.** The rule outlived
+  the Bengali it was written for: labels still wrap on a phone.
 - Motion is functional or cut. **Never animate a number counting up** — it
   displays values that were never measured.
 
@@ -253,7 +273,7 @@ everything.
 
 **Verified:** live round trip against the real sheet including a written
 reference row; both builds with no `api` directory in the export; 261 tests;
-Lighthouse scores above; the Android app on a physical device (Bengali default,
+Lighthouse scores above; the Android app on a physical device (English,
 real data from Vercel, no duplication, no renderer crashes, deep routes render).
 
 **Not verified:** the offline banner with the network genuinely off; the share

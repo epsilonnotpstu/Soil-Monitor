@@ -1,7 +1,7 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import {
   Card,
   CardContent,
@@ -11,11 +11,17 @@ import {
 } from '@/components/ui/card';
 import { Segmented, SegmentedItem } from '@/components/ui/segmented';
 import { useFormat } from '@/hooks/use-format';
+import {
+  METER_TEMP_TOLERANCE_C,
+  temperatureDisagreements,
+} from '@/lib/meter-agreement';
 import { salinityBasisFor } from '@/lib/sample-types';
 import { sampleTypeSchema, type ReferenceReading } from '@/lib/schemas';
 import {
+  classifyIrrigationWater,
   classifySalinity,
   microSiemensToDeciSiemens,
+  osmoticPotentialMPa,
   SOIL_TEXTURES,
   soilTextureKeys,
   type SoilTexture,
@@ -66,6 +72,14 @@ export function SalinityCard({
   });
 
   const hasExtract = rows.some((r) => r.sampleType === 'soil_extract_1_5');
+  const hasWater = rows.some(
+    (r) => r.assessment.status === 'not_applicable',
+  );
+
+  const tempMismatches = useMemo(
+    () => temperatureDisagreements(references),
+    [references],
+  );
 
   return (
     <Card>
@@ -155,6 +169,20 @@ export function SalinityCard({
                           })}
                         </p>
                       )}
+                      {/*
+                        Osmotic potential rides on the classified ECe, so it
+                        inherits the 1:5 guardrail rather than offering a second
+                        way around it: no texture, no class, no potential.
+                      */}
+                      <p className="numeric mt-1.5 text-xs text-text-muted">
+                        {tSalinity('osmoticLabel')}{' '}
+                        {tSalinity('osmotic', {
+                          value: format.reading(
+                            osmoticPotentialMPa(assessment.eceDSm),
+                            3,
+                          ),
+                        })}
+                      </p>
                     </>
                   )}
 
@@ -165,15 +193,89 @@ export function SalinityCard({
                   )}
 
                   {assessment.status === 'not_applicable' && (
-                    <p className="text-xs text-text-muted">
-                      {tSalinity('notApplicable')}
-                    </p>
+                    <>
+                      <p className="text-xs text-text-muted">
+                        {tSalinity('notApplicable')}
+                      </p>
+                      {(() => {
+                        const water = classifyIrrigationWater(
+                          reference.pcd_431_ec_us_cm ?? 0,
+                        );
+                        return (
+                          <dl className="mt-1.5 flex flex-wrap gap-x-6 gap-y-1 text-xs">
+                            <div>
+                              <dt className="inline text-text-muted">
+                                {tSalinity('waterRestrictionLabel')}:{' '}
+                              </dt>
+                              <dd className="inline">
+                                {tSalinity(
+                                  `restriction.${water.restriction}`,
+                                )}
+                              </dd>
+                            </div>
+                            <div>
+                              <dt className="inline text-text-muted">
+                                {tSalinity('waterHazardLabel')}:{' '}
+                              </dt>
+                              <dd className="inline">
+                                {tSalinity(`hazard.${water.hazard}`)}
+                              </dd>
+                            </div>
+                          </dl>
+                        );
+                      })()}
+                    </>
                   )}
                 </div>
               </li>
             ))}
           </ul>
         )}
+
+        {hasWater && (
+          <div className="border-t border-border pt-3">
+            <p className="text-sm text-text">{tSalinity('waterTitle')}</p>
+            <p className="mt-1 text-xs text-text-muted">
+              {tSalinity('waterNote')}
+            </p>
+            <p className="mt-1 text-xs text-text-muted">
+              {tSalinity('waterNoSodium')}
+            </p>
+          </div>
+        )}
+
+        {/*
+          Both meters record the sample temperature and neither column has ever
+          been used. They are a free consistency check — and only that. No
+          temperature correction is applied to EC anywhere: the PCD-431 has ATC,
+          so a second correction would double-correct.
+        */}
+        <div className="border-t border-border pt-3">
+          <p className="text-sm text-text">{tSalinity('tempMismatchTitle')}</p>
+          {tempMismatches.length === 0 ? (
+            <p className="mt-1 text-xs text-text-muted">
+              {tSalinity('tempMismatchNone')}
+            </p>
+          ) : (
+            <ul className="mt-1 flex flex-col gap-1">
+              {tempMismatches.map((mismatch) => (
+                <li key={mismatch.id} className="numeric text-xs text-warn">
+                  {tSalinity('tempMismatch', {
+                    id: mismatch.id,
+                    pcd: format.reading(mismatch.pcdTempC, 1),
+                    pen: format.reading(mismatch.penTempC, 1),
+                    diff: format.reading(mismatch.differenceC, 1),
+                  })}
+                </li>
+              ))}
+            </ul>
+          )}
+          <p className="mt-1 text-xs text-text-muted">
+            {tSalinity('tempMismatchNote', {
+              tolerance: format.number(METER_TEMP_TOLERANCE_C),
+            })}
+          </p>
+        </div>
       </CardContent>
     </Card>
   );

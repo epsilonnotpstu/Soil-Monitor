@@ -26,7 +26,7 @@ const baseConfig: NextConfig = {
 const webConfig: NextConfig = {
   ...baseConfig,
   async redirects() {
-    return [{ source: '/', destination: '/bn', permanent: false }];
+    return [{ source: '/', destination: '/en', permanent: false }];
   },
 };
 

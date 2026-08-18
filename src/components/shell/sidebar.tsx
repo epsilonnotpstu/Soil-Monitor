@@ -3,9 +3,18 @@
 import { useTranslations } from 'next-intl';
 import { Link, usePathname } from '@/i18n/navigation';
 import { cn } from '@/lib/utils';
-import { navItems } from './nav-items';
+import { isActivePath, navItems } from './nav-items';
 
-/** Desktop navigation. Hidden below `lg`, where the bottom tab bar takes over. */
+/**
+ * Desktop navigation. Hidden below `lg`, where the bottom tab bar takes over.
+ *
+ * Every destination carries its own hue, so the sidebar reads as five distinct
+ * places rather than five rows of the same grey. The hue is always present on
+ * the icon; the active row additionally takes the tinted ground, the coloured
+ * label and a solid rail on its leading edge. Colour therefore says *which
+ * section*, and weight says *where you are* — two separate signals, so neither
+ * has to be inferred from the other.
+ */
 export function Sidebar() {
   const t = useTranslations('nav');
   const tApp = useTranslations('app');
@@ -17,27 +26,50 @@ export function Sidebar() {
       className="hidden w-60 shrink-0 flex-col border-r border-border bg-surface lg:flex"
     >
       <div className="border-b border-border px-4 py-4">
-        <p className="text-base font-semibold">{tApp('name')}</p>
+        <p
+          className="text-base font-semibold tracking-tight"
+          style={{ color: 'var(--accent-ink)' }}
+        >
+          {tApp('name')}
+        </p>
         <p className="text-xs text-text-muted">{tApp('tagline')}</p>
       </div>
 
       <ul className="flex flex-1 flex-col gap-1 p-2">
-        {navItems.map(({ href, key, icon: Icon }) => {
-          const active =
-            href === '/' ? pathname === '/' : pathname.startsWith(href);
+        {navItems.map(({ href, key, icon: Icon, hue }) => {
+          const active = isActivePath(pathname, href);
           return (
             <li key={key}>
               <Link
                 href={href}
                 aria-current={active ? 'page' : undefined}
                 className={cn(
-                  'flex items-center gap-3 rounded-[var(--radius-control)] px-3 py-2 text-sm transition-colors duration-150 ease-out',
+                  'relative flex items-center gap-3 overflow-hidden rounded-[var(--radius-control)] px-3 py-2 text-sm transition-colors duration-150 ease-out',
                   active
-                    ? 'bg-accent-soft text-accent'
+                    ? 'font-medium'
                     : 'text-text-muted hover:bg-surface-sunk hover:text-text',
                 )}
+                style={
+                  active
+                    ? {
+                        backgroundColor: `var(${hue}-tint)`,
+                        color: `var(${hue}-ink)`,
+                      }
+                    : undefined
+                }
               >
-                <Icon className="size-4 shrink-0" aria-hidden />
+                {active && (
+                  <span
+                    className="absolute inset-y-1 left-0 w-1 rounded-r-full"
+                    style={{ backgroundColor: `var(${hue})` }}
+                    aria-hidden
+                  />
+                )}
+                <Icon
+                  className="size-4 shrink-0"
+                  style={{ color: `var(${hue})` }}
+                  aria-hidden
+                />
                 <span>{t(key)}</span>
               </Link>
             </li>
