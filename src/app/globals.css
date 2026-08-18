@@ -239,6 +239,25 @@
     border-color: var(--border);
   }
 
+  /*
+   * `color-scheme: light dark` is load-bearing on Android, not a nicety.
+   *
+   * MainActivity enables algorithmic darkening so that prefers-color-scheme
+   * tells the truth inside the WebView — without it the System theme option
+   * silently resolves to light on every device. But algorithmic darkening also
+   * auto-inverts any page that declares it supports *only* light. Setting a
+   * single concrete scheme here (or from the theme script) is that declaration,
+   * and it made the app's own Light theme render as a half-inverted mess on a
+   * phone in night mode: light palette, forcibly darkened ground.
+   *
+   * Declaring both tells the WebView this page paints its own dark theme, so it
+   * keeps its hands off and still reports the system preference. The `.dark`
+   * class, not this property, is what decides which palette is used.
+   */
+  :root {
+    color-scheme: light dark;
+  }
+
   html {
     -webkit-text-size-adjust: 100%;
     background-color: var(--bg);

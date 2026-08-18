@@ -38,8 +38,9 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
   // already applied the same class before first paint, so this is a no-op on
   // load and only does work when the user changes the setting.
   useEffect(() => {
+    // Class only — narrowing `color-scheme` here would let Android's
+    // algorithmic darkening invert our light theme. See globals.css.
     document.documentElement.classList.toggle('dark', resolved === 'dark');
-    document.documentElement.style.colorScheme = resolved;
   }, [resolved]);
 
   const value = useMemo(

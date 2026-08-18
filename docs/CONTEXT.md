@@ -109,7 +109,17 @@ cross-origin and breaks the web app.
 
 **The Android WebView reports `prefers-color-scheme: light`** regardless of the
 phone. `MainActivity` enables algorithmic darkening via `androidx.webkit` to fix
-this — written and compiling, **not confirmed on a device**.
+this. Confirmed on a device.
+
+**Algorithmic darkening comes with a condition, and breaking it is silent.** The
+WebView auto-inverts any page that declares support for light *only*. Setting
+`documentElement.style.colorScheme = 'light'` — which the theme script and
+provider both used to do — is exactly that declaration, so on a phone in night
+mode the app's own **Light** theme rendered half-inverted: light palette over a
+forcibly darkened ground, looking like a broken stylesheet. The fix is
+`:root { color-scheme: light dark; }` in `globals.css` and **nothing narrowing it
+at runtime**; the `.dark` class alone decides the palette. The two settings are a
+pair — change one and check the other, in both themes, on a device.
 
 **Downloads need the share sheet on Android.** A plain `<a download>` silently
 does nothing in the WebView; `src/lib/native-download.ts` intercepts, writes via
@@ -207,27 +217,37 @@ debug-only cleartext config lives in `android/app/src/debug/`.
 ## 8. Design language
 
 Field notebook meets laboratory instrument — **in full colour since the
-supervisor asked for it.** Dense and precise, but no longer quiet.
+supervisor asked for it, twice.** The first pass tinted only the cards and still
+read as a black app; colour now reaches the ground itself. Dense and precise,
+but no longer quiet.
 
-- Warm paper ground (`#FAF9F7`), not grey. Dark mode is **re-derived**, not
-  inverted.
+- The ground is tinted, never neutral: a cool paper `#EEF3FD` in light, a deep
+  indigo `#0D1024` in dark — explicitly **not black**, which was the note that
+  prompted the second pass. Behind everything sits an ambient wash of three wide
+  hue pools on a fixed pseudo-element (`body::before`), so it tints without
+  repainting on scroll. Dark mode is **re-derived**, not inverted.
 - **One hue per metric, and one per navigation destination.** A hue identifies a
   thing — a sensor, a section — and is used for its card ground, top rule,
   label, value, chart stroke, legend swatch and table rule. It never decorates
   and it never implies a verdict: a red card is the temperature sensor, not a
   warning. Alarm states are carried by the status tokens and by words.
-- Each hue ships as four tokens, derived in `globals.css` rather than
+- Each hue ships as five tokens, derived in `globals.css` rather than
   hand-picked, so light and dark stay in step: `--x` (strokes and fills),
   `--x-ink` (mixed toward `--text`, safe as text), `--x-tint` (mixed toward
-  `--surface`, a ground) and `--x-line` (mixed toward `--border`, a hairline).
-  Add a hue and you get all four.
+  `--surface`, a ground), `--x-line` (mixed toward `--border`, a hairline) and
+  `--x-glow` (low alpha, for washes). They are declared on `:root, .dark`
+  together so each mix resolves against whichever palette won. **Never
+  hand-mix a shade at a call site** — that is how a colour ends up correct in
+  one theme and unreadable in the other.
 - A card goes grey only when there is genuinely nothing to show. **Staleness is
   said in words**, not by draining colour — this node is stale most of the time
   by design, and greying for it left the whole dashboard monochrome.
-- Separation by 1px hairline and background tone shift. **No drop shadows**
-  except popovers. The one gradient in the app is the area fill under a
-  per-sensor panel chart, which is bounded by that metric's own axis and asserts
-  nothing.
+- Surfaces are slightly translucent (`.surface-glass`) so the wash reads through
+  them rather than being punched out. Separation by 1px hairline and tone shift;
+  **no drop shadows** except popovers. Gradients are now allowed as chrome —
+  card washes, the hue thread along the header, page titles — but never as data:
+  the only gradient that touches a measurement is the area fill under a
+  per-sensor panel chart, bounded by that metric's own axis, asserting nothing.
 - All numerals in JetBrains Mono with `tabular-nums`, so digits hold their column
   as values update.
 - **Never a fixed pixel height on a container holding text.** The rule outlived
@@ -262,8 +282,7 @@ spread dry to wet.
 **5. Confirm the PCD-431's TDS scale** (0.5 NaCl or 0.7 "442"). They differ by
 40% and the app cannot tell which the meter uses.
 
-**6. Tidy** — a stray ` testS` sits in a doc comment at
-`src/components/dashboard/location-switcher.tsx:23`. Two stale remote branches
+**6. Tidy** — two stale remote branches
 (`feat/phase-1-foundation`, `feat/phase-7-android`) could be deleted; `main` has
 everything.
 
@@ -278,9 +297,11 @@ real data from Vercel, no duplication, no renderer crashes, deep routes render).
 
 **Not verified:** the offline banner with the network genuinely off; the share
 sheet for an export on the device; pull-to-refresh as a gesture; any
-release-signed build; the **System** theme on Android; and — most importantly —
-**every statistic in the comparison and calibration views against real paired
-readings**.
+release-signed build; and — most importantly — **every statistic in the
+comparison and calibration views against real paired readings**.
+
+**Verified since:** Light, Dark and System themes all render correctly on the
+device, in both the colourful light and dark palettes.
 
 ---
 

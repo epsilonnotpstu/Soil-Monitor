@@ -17,9 +17,14 @@ import com.getcapacitor.BridgeActivity;
  * on every device — the setting appears to work and does nothing.
  *
  * Algorithmic darkening tells the WebView to honour the app's own night mode,
- * which makes prefers-color-scheme follow the system. The app paints its own
- * dark palette from that media query, so nothing here is auto-inverted; this
- * only makes the signal truthful.
+ * which makes prefers-color-scheme follow the system.
+ *
+ * It comes with a condition the web side must hold up: the WebView will
+ * auto-invert any page that declares support for light only. globals.css
+ * therefore declares `color-scheme: light dark` and nothing narrows it to a
+ * single value at runtime. Break that and the app's Light theme renders
+ * half-darkened on a phone in night mode — light palette over an inverted
+ * ground. The two settings are a pair; change one and check the other.
  */
 public class MainActivity extends BridgeActivity {
 
