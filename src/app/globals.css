@@ -193,6 +193,12 @@
   --color-humidity: var(--humidity);
   --color-rain: var(--rain);
   --color-vpd: var(--vpd);
+  --color-moisture-ink: var(--moisture-ink);
+  --color-salinity-ink: var(--salinity-ink);
+  --color-temperature-ink: var(--temperature-ink);
+  --color-humidity-ink: var(--humidity-ink);
+  --color-rain-ink: var(--rain-ink);
+  --color-vpd-ink: var(--vpd-ink);
 
   --color-ok: var(--ok);
   --color-warn: var(--warn);

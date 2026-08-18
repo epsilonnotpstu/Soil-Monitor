@@ -20,7 +20,7 @@ import type { SensorLocation } from '@/lib/schemas';
  *
  * Each option carries its last-seen time, because "P-01" alone does not say
  * whether that point is currently reporting or was last touched in June. The
- * selection lives in the URL so a view can be shared. testS
+ * selection lives in the URL so a view can be shared.
  */
 export function LocationSwitcher({
   locations,
@@ -43,7 +43,7 @@ export function LocationSwitcher({
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
         <Button variant="outline" size="md" disabled={isLoading}>
-          <MapPin aria-hidden />
+          <MapPin className="text-moisture" aria-hidden />
           <span className="max-w-32 truncate">{label}</span>
           <ChevronDown aria-hidden />
         </Button>

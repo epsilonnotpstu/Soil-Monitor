@@ -49,7 +49,9 @@ export function SensorTrends({ readings }: { readings: readonly EspReading[] }) 
   return (
     <section aria-label={t('perSensorTitle')}>
       <div className="mb-3">
-        <h2 className="text-sm font-semibold">{t('perSensorTitle')}</h2>
+        <h2 className="text-sm font-semibold tracking-wide text-humidity-ink uppercase">
+          {t('perSensorTitle')}
+        </h2>
         <p className="mt-0.5 text-xs text-text-muted">{t('perSensorNote')}</p>
       </div>
 

@@ -63,7 +63,10 @@ export function RefreshControl({
         aria-label={t('refreshNow')}
         title={t('refreshNow')}
       >
-        <RefreshCw className={cn(isFetching && 'animate-spin')} aria-hidden />
+        <RefreshCw
+          className={cn('text-accent', isFetching && 'animate-spin')}
+          aria-hidden
+        />
       </Button>
 
       <Button

@@ -158,7 +158,9 @@ export function DashboardView() {
       </div>
 
       <section aria-label={t('readingsTitle')}>
-        <h2 className="mb-3 text-sm font-semibold">{t('readingsTitle')}</h2>
+        <h2 className="mb-3 text-sm font-semibold tracking-wide text-moisture-ink uppercase">
+          {t('readingsTitle')}
+        </h2>
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
           {readings.isPending && rows.length === 0
             ? metrics.map((metric) => <MetricCardSkeleton key={metric.key} />)
@@ -194,7 +196,9 @@ export function DashboardView() {
       <Card>
         <div className="flex flex-wrap items-start justify-between gap-3 border-b border-border p-4">
           <div>
-            <h2 className="text-sm font-semibold">{tChart('title')}</h2>
+            <h2 className="text-sm font-semibold tracking-wide text-rain-ink uppercase">
+              {tChart('title')}
+            </h2>
             <p className="mt-0.5 text-xs text-text-muted">
               {decimation.decimated
                 ? tChart('decimated', {
