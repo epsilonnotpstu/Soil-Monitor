@@ -4,73 +4,127 @@
 /*
  * P@SN design tokens.
  *
- * Concept: field notebook meets laboratory instrument — now in full colour, at
- * the supervisor's request. Colour still *means* something: every metric owns
- * exactly one hue across its card, chart stroke, legend swatch and table rule,
- * and every navigation destination owns one too, so both are learned once and
- * never looked up again. What changed is saturation and how much surface the
- * hue is allowed to cover, not the rule that a hue identifies a thing.
+ * The brief changed: the supervisor asked for a colourful interface, twice, and
+ * the second time because the first pass still read as a black app. So the
+ * colour no longer sits only inside the cards — it is in the ground itself.
  *
- * Each hue ships as four tokens, derived rather than hand-picked so light and
+ * What did NOT change is what colour *means*. Every metric owns exactly one hue
+ * across its card, chart stroke, legend swatch and table rule, and every
+ * navigation destination owns one too, so both are learned once and never
+ * looked up again. A hue identifies a thing; it never implies a verdict. A red
+ * card is the temperature sensor, not a warning — alarm states are carried by
+ * the status tokens and by words.
+ *
+ * Each hue ships as five tokens, derived rather than hand-picked so light and
  * dark stay in step:
  *
- *   --x        the hue itself — chart strokes, swatches, fills
+ *   --x        the hue itself — chart strokes, swatches, solid fills
  *   --x-ink    mixed toward --text, so it passes contrast as *text* on a card
- *   --x-soft   mixed toward --surface, a tint to wash a card or chip
+ *   --x-tint   mixed toward --surface, a ground to wash a card or chip
  *   --x-line   mixed toward --border, a hairline that carries the hue
+ *   --x-glow   the hue at low alpha, for gradient washes over any ground
  *
  * Because the mixes resolve against --text, --surface and --border, the same
- * four formulae produce a darkened ink on paper and a lightened one on the dark
- * ground. Dark mode is re-derived, not inverted: the ground is a warm near-black
- * and the hues are lifted in lightness, because inverting the light palette
- * would collapse them into near-identical darks.
+ * five formulae produce a darkened ink on a pale ground and a lightened one on
+ * the deep ground. Dark mode is re-derived, not inverted: the ground is a deep
+ * indigo rather than a neutral black, and the hues are lifted in lightness,
+ * because inverting the light palette would collapse them into muddy darks.
  */
 
 @custom-variant dark (&:where(.dark, .dark *));
 
 :root {
-  /* Surfaces — warm paper, never pure grey */
-  --bg: #faf9f7;
+  /* Surfaces — a cool tinted paper, never flat white and never grey */
+  --bg: #eef3fd;
   --surface: #ffffff;
-  --surface-sunk: #f3f1ed;
-  --border: #e3e0d9;
-  --border-strong: #cfcbc1;
-  --text: #1c1b19;
-  --text-muted: #6b6862;
+  --surface-sunk: #e6ecfa;
+  --border: #d3ddf1;
+  --border-strong: #b3c1e0;
+  --text: #141830;
+  --text-muted: #5a6285;
 
   /* Brand accent — navigation chrome and primary action */
-  --accent: #1d7a5f;
-  --accent-soft: #dcf0e7;
+  --accent: #0d9488;
+  --accent-soft: #d3f3ee;
   --accent-contrast: #ffffff;
 
   /* Metric hues — one per measurement, never reused for decoration */
-  --moisture: #1d6fb8;
-  --salinity: #c1661a;
-  --temperature: #d1452c;
-  --light: #cf9d08;
-  --humidity: #0f918f;
-  --rain: #4d63c8;
-
-  /*
-   * Vapour pressure deficit is the one derived quantity that is not a member of
-   * an existing family, so it earns its own hue. Dew point and absolute
-   * humidity borrow --humidity, and the soil-minus-air difference borrows
-   * --temperature, each distinguished by a stroke dash — the same treatment
-   * soil and air temperature already share.
-   */
-  --vpd: #8b46b0;
+  --moisture: #0284c7;
+  --salinity: #e8590c;
+  --temperature: #e11d48;
+  --light: #ca8a04;
+  --humidity: #0d9488;
+  --rain: #6366f1;
+  --vpd: #a21caf;
 
   /* Status */
-  --ok: #3e7c4a;
-  --warn: #b8860b;
-  --danger: #a63a2e;
+  --ok: #15803d;
+  --warn: #b45309;
+  --danger: #be123c;
 
   /* Tinted status grounds for inline notes */
-  --ok-soft: #e7f0e8;
-  --warn-soft: #f7efdb;
-  --danger-soft: #f7e6e3;
+  --ok-soft: #dcf5e3;
+  --warn-soft: #fbeed5;
+  --danger-soft: #fbe0e6;
 
-  /* Derived per-hue families — see the note at the top of this file. */
+  /* Chart furniture */
+  --grid: color-mix(in srgb, var(--text) 9%, transparent);
+  --band: color-mix(in srgb, var(--text-muted) 14%, transparent);
+
+  /* Strength of the ambient wash behind the whole app. */
+  --wash: 26%;
+
+  --radius-control: 6px;
+  --radius-card: 10px;
+}
+
+.dark {
+  /* A deep indigo ground. Explicitly not black — that was the note. */
+  --bg: #0d1024;
+  --surface: #181c36;
+  --surface-sunk: #13172f;
+  --border: #2b3157;
+  --border-strong: #414878;
+  --text: #eef0fc;
+  --text-muted: #9aa2c8;
+
+  --accent: #2dd4bf;
+  --accent-soft: #10312f;
+  --accent-contrast: #06201d;
+
+  --moisture: #38bdf8;
+  --salinity: #fb923c;
+  --temperature: #fb7185;
+  --light: #fbbf24;
+  --humidity: #2dd4bf;
+  --rain: #a5b4fc;
+  --vpd: #e879f9;
+
+  --ok: #4ade80;
+  --warn: #fbbf24;
+  --danger: #fb7185;
+
+  --ok-soft: #102a1b;
+  --warn-soft: #2e2410;
+  --danger-soft: #331520;
+
+  --grid: color-mix(in srgb, var(--text) 12%, transparent);
+  --band: color-mix(in srgb, var(--text-muted) 18%, transparent);
+
+  --wash: 34%;
+}
+
+/*
+ * The derived families.
+ *
+ * Declared once, on the same element the palettes above are declared on, so
+ * each mix resolves against whichever palette won. Adding a hue means adding it
+ * to both palettes and to this list — never hand-mixing a shade at a call site,
+ * which is how a colour ends up correct in one theme and unreadable in the
+ * other.
+ */
+:root,
+.dark {
   --accent-ink: color-mix(in srgb, var(--accent) 78%, var(--text));
   --moisture-ink: color-mix(in srgb, var(--moisture) 78%, var(--text));
   --salinity-ink: color-mix(in srgb, var(--salinity) 78%, var(--text));
@@ -83,69 +137,38 @@
   --warn-ink: color-mix(in srgb, var(--warn) 78%, var(--text));
   --danger-ink: color-mix(in srgb, var(--danger) 78%, var(--text));
 
-  --accent-tint: color-mix(in srgb, var(--accent) 11%, var(--surface));
-  --moisture-tint: color-mix(in srgb, var(--moisture) 11%, var(--surface));
-  --salinity-tint: color-mix(in srgb, var(--salinity) 11%, var(--surface));
-  --temperature-tint: color-mix(in srgb, var(--temperature) 11%, var(--surface));
-  --light-tint: color-mix(in srgb, var(--light) 11%, var(--surface));
-  --humidity-tint: color-mix(in srgb, var(--humidity) 11%, var(--surface));
-  --rain-tint: color-mix(in srgb, var(--rain) 11%, var(--surface));
-  --vpd-tint: color-mix(in srgb, var(--vpd) 11%, var(--surface));
-  --ok-tint: color-mix(in srgb, var(--ok) 11%, var(--surface));
-  --warn-tint: color-mix(in srgb, var(--warn) 11%, var(--surface));
-  --danger-tint: color-mix(in srgb, var(--danger) 11%, var(--surface));
+  --accent-tint: color-mix(in srgb, var(--accent) 16%, var(--surface));
+  --moisture-tint: color-mix(in srgb, var(--moisture) 16%, var(--surface));
+  --salinity-tint: color-mix(in srgb, var(--salinity) 16%, var(--surface));
+  --temperature-tint: color-mix(in srgb, var(--temperature) 16%, var(--surface));
+  --light-tint: color-mix(in srgb, var(--light) 16%, var(--surface));
+  --humidity-tint: color-mix(in srgb, var(--humidity) 16%, var(--surface));
+  --rain-tint: color-mix(in srgb, var(--rain) 16%, var(--surface));
+  --vpd-tint: color-mix(in srgb, var(--vpd) 16%, var(--surface));
+  --ok-tint: color-mix(in srgb, var(--ok) 16%, var(--surface));
+  --warn-tint: color-mix(in srgb, var(--warn) 16%, var(--surface));
+  --danger-tint: color-mix(in srgb, var(--danger) 16%, var(--surface));
 
-  --accent-line: color-mix(in srgb, var(--accent) 38%, var(--border));
-  --moisture-line: color-mix(in srgb, var(--moisture) 38%, var(--border));
-  --salinity-line: color-mix(in srgb, var(--salinity) 38%, var(--border));
-  --temperature-line: color-mix(in srgb, var(--temperature) 38%, var(--border));
-  --light-line: color-mix(in srgb, var(--light) 38%, var(--border));
-  --humidity-line: color-mix(in srgb, var(--humidity) 38%, var(--border));
-  --rain-line: color-mix(in srgb, var(--rain) 38%, var(--border));
-  --vpd-line: color-mix(in srgb, var(--vpd) 38%, var(--border));
-  --ok-line: color-mix(in srgb, var(--ok) 38%, var(--border));
-  --warn-line: color-mix(in srgb, var(--warn) 38%, var(--border));
-  --danger-line: color-mix(in srgb, var(--danger) 38%, var(--border));
+  --accent-line: color-mix(in srgb, var(--accent) 45%, var(--border));
+  --moisture-line: color-mix(in srgb, var(--moisture) 45%, var(--border));
+  --salinity-line: color-mix(in srgb, var(--salinity) 45%, var(--border));
+  --temperature-line: color-mix(in srgb, var(--temperature) 45%, var(--border));
+  --light-line: color-mix(in srgb, var(--light) 45%, var(--border));
+  --humidity-line: color-mix(in srgb, var(--humidity) 45%, var(--border));
+  --rain-line: color-mix(in srgb, var(--rain) 45%, var(--border));
+  --vpd-line: color-mix(in srgb, var(--vpd) 45%, var(--border));
+  --ok-line: color-mix(in srgb, var(--ok) 45%, var(--border));
+  --warn-line: color-mix(in srgb, var(--warn) 45%, var(--border));
+  --danger-line: color-mix(in srgb, var(--danger) 45%, var(--border));
 
-  /* Chart furniture */
-  --grid: color-mix(in srgb, var(--text) 8%, transparent);
-  --band: color-mix(in srgb, var(--text-muted) 12%, transparent);
-
-  --radius-control: 6px;
-  --radius-card: 10px;
-}
-
-.dark {
-  --bg: #141412;
-  --surface: #1e1e1b;
-  --surface-sunk: #191917;
-  --border: #2e2e2a;
-  --border-strong: #454540;
-  --text: #f0eee9;
-  --text-muted: #97938b;
-
-  --accent: #4fd6a0;
-  --accent-soft: #16302a;
-  --accent-contrast: #0d1a15;
-
-  --moisture: #5cb0f2;
-  --salinity: #f0a44e;
-  --temperature: #ff7f63;
-  --light: #f2ce4a;
-  --humidity: #2fd0cd;
-  --rain: #8e9df7;
-  --vpd: #c77fe8;
-
-  --ok: #6fb07c;
-  --warn: #d9a93d;
-  --danger: #d9705f;
-
-  --ok-soft: #1b2a1e;
-  --warn-soft: #2c2513;
-  --danger-soft: #2e1c19;
-
-  --grid: color-mix(in srgb, var(--text) 10%, transparent);
-  --band: color-mix(in srgb, var(--text-muted) 16%, transparent);
+  --accent-glow: color-mix(in srgb, var(--accent) 28%, transparent);
+  --moisture-glow: color-mix(in srgb, var(--moisture) 28%, transparent);
+  --salinity-glow: color-mix(in srgb, var(--salinity) 28%, transparent);
+  --temperature-glow: color-mix(in srgb, var(--temperature) 28%, transparent);
+  --light-glow: color-mix(in srgb, var(--light) 28%, transparent);
+  --humidity-glow: color-mix(in srgb, var(--humidity) 28%, transparent);
+  --rain-glow: color-mix(in srgb, var(--rain) 28%, transparent);
+  --vpd-glow: color-mix(in srgb, var(--vpd) 28%, transparent);
 }
 
 @theme inline {
@@ -160,6 +183,8 @@
   --color-accent: var(--accent);
   --color-accent-soft: var(--accent-soft);
   --color-accent-contrast: var(--accent-contrast);
+  --color-accent-ink: var(--accent-ink);
+  --color-accent-tint: var(--accent-tint);
 
   --color-moisture: var(--moisture);
   --color-salinity: var(--salinity);
@@ -175,6 +200,15 @@
   --color-ok-soft: var(--ok-soft);
   --color-warn-soft: var(--warn-soft);
   --color-danger-soft: var(--danger-soft);
+  --color-ok-tint: var(--ok-tint);
+  --color-warn-tint: var(--warn-tint);
+  --color-danger-tint: var(--danger-tint);
+  --color-ok-ink: var(--ok-ink);
+  --color-warn-ink: var(--warn-ink);
+  --color-danger-ink: var(--danger-ink);
+  --color-ok-line: var(--ok-line);
+  --color-warn-line: var(--warn-line);
+  --color-danger-line: var(--danger-line);
 
   --color-grid: var(--grid);
   --color-band: var(--band);
@@ -201,6 +235,7 @@
 
   html {
     -webkit-text-size-adjust: 100%;
+    background-color: var(--bg);
   }
 
   body {
@@ -210,6 +245,43 @@
     line-height: 1.55;
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
+  }
+
+  /*
+   * The ambient wash.
+   *
+   * Three wide, soft pools of metric hue behind everything, which is what stops
+   * the dark theme reading as a black app. It lives on a fixed pseudo-element
+   * rather than as a body background so it never repaints while scrolling —
+   * a full-page gradient that re-rasterises on every frame is exactly the kind
+   * of thing that makes a WebView feel cheap on a mid-range phone.
+   *
+   * Every hue is at low alpha over the real ground colour, so text contrast is
+   * governed by --bg and --text as before; the wash only tints what is already
+   * legible.
+   */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background-image:
+      radial-gradient(
+        70rem 40rem at 8% -8%,
+        color-mix(in srgb, var(--moisture) var(--wash), transparent),
+        transparent 62%
+      ),
+      radial-gradient(
+        58rem 34rem at 104% 4%,
+        color-mix(in srgb, var(--vpd) var(--wash), transparent),
+        transparent 58%
+      ),
+      radial-gradient(
+        64rem 42rem at 46% 108%,
+        color-mix(in srgb, var(--humidity) var(--wash), transparent),
+        transparent 60%
+      );
   }
 
   /*
@@ -229,18 +301,26 @@
     border-radius: 2px;
   }
 
-  /* Separation comes from a hairline and a tone shift, never a drop shadow. */
   .hairline {
     border: 1px solid var(--border);
   }
 }
 
 @layer utilities {
-  /* The one permitted shadow: popovers and dropdowns lifting off the page. */
+  /* Popovers and dropdowns lifting off the page. */
   .shadow-popover {
     box-shadow:
-      0 1px 2px color-mix(in srgb, black 6%, transparent),
-      0 8px 24px color-mix(in srgb, black 10%, transparent);
+      0 1px 2px color-mix(in srgb, black 8%, transparent),
+      0 8px 24px color-mix(in srgb, black 18%, transparent);
+  }
+
+  /*
+   * Surfaces sit on a washed ground, so they need a little translucency to let
+   * the colour through rather than punching flat rectangles out of it.
+   */
+  .surface-glass {
+    background-color: color-mix(in srgb, var(--surface) 86%, transparent);
+    backdrop-filter: blur(10px);
   }
 
   .grid-8 {

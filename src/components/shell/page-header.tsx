@@ -33,8 +33,13 @@ export function PageHeader({
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="min-w-0">
           <h1
-            className="text-xl font-semibold tracking-tight"
-            style={{ color: `var(${hue}-ink)` }}
+            className="text-xl font-bold tracking-tight"
+            style={{
+              backgroundImage: `linear-gradient(100deg, var(${hue}-ink), color-mix(in srgb, var(${hue}) 55%, var(--text)))`,
+              WebkitBackgroundClip: 'text',
+              backgroundClip: 'text',
+              color: 'transparent',
+            }}
           >
             {title}
           </h1>
@@ -48,8 +53,10 @@ export function PageHeader({
       </div>
 
       <span
-        className="h-0.5 w-12 rounded-full"
-        style={{ backgroundColor: `var(${hue})` }}
+        className="h-1 w-16 rounded-full"
+        style={{
+          backgroundImage: `linear-gradient(90deg, var(${hue}), color-mix(in srgb, var(${hue}) 25%, transparent))`,
+        }}
         aria-hidden
       />
     </div>

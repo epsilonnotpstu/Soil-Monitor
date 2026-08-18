@@ -2,15 +2,17 @@ import type * as React from 'react';
 import { cn } from '@/lib/utils';
 
 /**
- * Separation comes from a 1px hairline and a background tone shift — never a
- * drop shadow. Radius is 10px on cards and nothing larger anywhere.
+ * Cards sit on a colour-washed ground, so they are slightly translucent rather
+ * than opaque rectangles punched out of it. Separation still comes from a
+ * hairline and a tone shift — never a drop shadow, which is reserved for
+ * popovers.
  */
 export function Card({ className, ...props }: React.ComponentProps<'div'>) {
   return (
     <div
       data-slot="card"
       className={cn(
-        'rounded-[var(--radius-card)] border border-border bg-surface',
+        'surface-glass rounded-[var(--radius-card)] border border-border',
         className,
       )}
       {...props}

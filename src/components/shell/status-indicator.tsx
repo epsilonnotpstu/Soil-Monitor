@@ -17,6 +17,18 @@ const dotClass: Record<Tone, string> = {
 };
 
 /**
+ * The pill carries the tone as a tint as well as a dot. Colour here *is* a
+ * verdict — unlike a metric hue, which only names a sensor — so it uses the
+ * status tokens rather than any metric's hue.
+ */
+const pillClass: Record<Tone, string> = {
+  neutral: 'border-border bg-surface-sunk text-text-muted',
+  ok: 'border-ok-line bg-ok-tint text-ok-ink',
+  warn: 'border-warn-line bg-warn-tint text-warn-ink',
+  danger: 'border-danger-line bg-danger-tint text-danger-ink',
+};
+
+/**
  * Header status.
  *
  * Distinguishes four situations that look identical if collapsed into "offline"
@@ -70,10 +82,17 @@ export function StatusIndicator({ className }: { className?: string }) {
       title={detail ?? label}
     >
       <span
-        className={cn('size-2 shrink-0 rounded-full', dotClass[tone])}
-        aria-hidden
-      />
-      <span className="text-xs text-text-muted">{label}</span>
+        className={cn(
+          'inline-flex shrink-0 items-center gap-1.5 rounded-full border px-2 py-0.5',
+          pillClass[tone],
+        )}
+      >
+        <span
+          className={cn('size-1.5 shrink-0 rounded-full', dotClass[tone])}
+          aria-hidden
+        />
+        <span className="text-xs font-medium">{label}</span>
+      </span>
       {detail && (
         <span className="hidden text-xs text-text-muted lg:inline">
           {detail}

@@ -10,6 +10,9 @@ import { cn } from '@/lib/utils';
  * Used wherever the choice is small and getting it wrong is costly. Sample type
  * on the reference entry form is the motivating case: it is the field observers
  * get wrong most often, and a dropdown hides the alternatives behind a tap.
+ *
+ * The selected option is filled with the accent rather than merely raised,
+ * because on a phone in daylight a tone shift alone is close to invisible.
  */
 export function Segmented({
   className,
@@ -33,9 +36,9 @@ export function SegmentedItem({
   return (
     <ToggleGroupPrimitive.Item
       className={cn(
-        'inline-flex min-h-8 items-center justify-center rounded-[4px] px-3 text-sm text-text-muted transition-colors duration-150 ease-out',
-        'hover:text-text data-[state=on]:bg-surface data-[state=on]:text-text data-[state=on]:shadow-none',
-        'data-[state=on]:border data-[state=on]:border-border',
+        'inline-flex min-h-8 items-center justify-center rounded-[4px] border border-transparent px-3 text-sm text-text-muted transition-colors duration-150 ease-out',
+        'hover:bg-accent-tint hover:text-accent-ink',
+        'data-[state=on]:border-transparent data-[state=on]:bg-accent data-[state=on]:font-medium data-[state=on]:text-accent-contrast',
         className,
       )}
       {...props}

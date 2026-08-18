@@ -77,7 +77,7 @@ export function MetricCard({
       style={
         coloured
           ? {
-              backgroundColor: `var(${metric.hue}-tint)`,
+              backgroundImage: `linear-gradient(135deg, var(${metric.hue}-tint), color-mix(in srgb, var(${metric.hue}) 4%, var(--surface)))`,
               borderColor: `var(${metric.hue}-line)`,
             }
           : undefined
@@ -86,11 +86,12 @@ export function MetricCard({
     >
       {/* The hue's own rule across the head of the card. */}
       <span
-        className="absolute inset-x-0 top-0 h-1"
+        className="absolute inset-x-0 top-0 h-1.5"
         style={{
-          backgroundColor: coloured
-            ? `var(${metric.hue})`
-            : 'var(--border-strong)',
+          backgroundImage: coloured
+            ? `linear-gradient(90deg, var(${metric.hue}), color-mix(in srgb, var(${metric.hue}) 45%, transparent))`
+            : 'none',
+          backgroundColor: coloured ? undefined : 'var(--border-strong)',
         }}
         aria-hidden
       />
@@ -136,7 +137,19 @@ export function MetricCard({
                   ? EM_DASH
                   : format.reading(snapshot.value, metric.precision)}
               </span>
-              <span className="text-sm text-text-muted">{metric.unit}</span>
+              <span
+                className="rounded-[4px] px-1.5 py-0.5 text-xs"
+                style={
+                  coloured
+                    ? {
+                        backgroundColor: `var(${metric.hue}-tint)`,
+                        color: `var(${metric.hue}-ink)`,
+                      }
+                    : { color: 'var(--text-muted)' }
+                }
+              >
+                {metric.unit}
+              </span>
             </div>
 
             <p className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-text-muted">

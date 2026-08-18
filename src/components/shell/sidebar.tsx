@@ -23,12 +23,18 @@ export function Sidebar() {
   return (
     <nav
       aria-label={t('label')}
-      className="hidden w-60 shrink-0 flex-col border-r border-border bg-surface lg:flex"
+      className="surface-glass hidden w-60 shrink-0 flex-col border-r border-border lg:flex"
     >
       <div className="border-b border-border px-4 py-4">
         <p
-          className="text-base font-semibold tracking-tight"
-          style={{ color: 'var(--accent-ink)' }}
+          className="text-lg font-bold tracking-tight"
+          style={{
+            backgroundImage:
+              'linear-gradient(100deg, var(--moisture-ink), var(--vpd-ink), var(--humidity-ink))',
+            WebkitBackgroundClip: 'text',
+            backgroundClip: 'text',
+            color: 'transparent',
+          }}
         >
           {tApp('name')}
         </p>
@@ -46,13 +52,13 @@ export function Sidebar() {
                 className={cn(
                   'relative flex items-center gap-3 overflow-hidden rounded-[var(--radius-control)] px-3 py-2 text-sm transition-colors duration-150 ease-out',
                   active
-                    ? 'font-medium'
+                    ? 'font-semibold'
                     : 'text-text-muted hover:bg-surface-sunk hover:text-text',
                 )}
                 style={
                   active
                     ? {
-                        backgroundColor: `var(${hue}-tint)`,
+                        backgroundImage: `linear-gradient(100deg, var(${hue}-tint), color-mix(in srgb, var(${hue}) 6%, var(--surface)))`,
                         color: `var(${hue}-ink)`,
                       }
                     : undefined

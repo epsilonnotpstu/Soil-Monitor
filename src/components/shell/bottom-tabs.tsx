@@ -23,7 +23,7 @@ export function BottomTabs() {
   return (
     <nav
       aria-label={t('label')}
-      className="sticky bottom-0 z-40 border-t border-border bg-surface pb-[env(safe-area-inset-bottom)] lg:hidden"
+      className="surface-glass sticky bottom-0 z-40 border-t border-border pb-[env(safe-area-inset-bottom)] lg:hidden"
     >
       <ul className="flex">
         {navItems.map(({ href, key, icon: Icon, hue }) => {
@@ -35,12 +35,12 @@ export function BottomTabs() {
                 aria-current={active ? 'page' : undefined}
                 className={cn(
                   'relative flex min-h-14 flex-col items-center justify-center gap-1 px-1 py-2 text-[11px] transition-colors duration-150 ease-out',
-                  active ? 'font-medium' : 'text-text-muted',
+                  active ? 'font-semibold' : 'text-text-muted',
                 )}
                 style={
                   active
                     ? {
-                        backgroundColor: `var(${hue}-tint)`,
+                        backgroundImage: `linear-gradient(180deg, var(${hue}-tint), transparent)`,
                         color: `var(${hue}-ink)`,
                       }
                     : undefined
@@ -54,8 +54,8 @@ export function BottomTabs() {
                   />
                 )}
                 <Icon
-                  className="size-5 shrink-0"
-                  style={active ? { color: `var(${hue})` } : undefined}
+                  className={cn('size-5 shrink-0', !active && 'opacity-70')}
+                  style={{ color: `var(${hue})` }}
                   aria-hidden
                 />
                 <span className="text-center leading-tight">{t(key)}</span>

@@ -63,11 +63,16 @@ export function SensorTrends({ readings }: { readings: readonly EspReading[] }) 
             <Card
               key={metric.key}
               className="relative overflow-hidden"
-              style={{ borderColor: `var(${metric.hue}-line)` }}
+              style={{
+                borderColor: `var(${metric.hue}-line)`,
+                backgroundImage: `linear-gradient(160deg, color-mix(in srgb, var(${metric.hue}) 9%, var(--surface)), transparent 70%)`,
+              }}
             >
               <span
-                className="absolute inset-x-0 top-0 h-1"
-                style={{ backgroundColor: `var(${metric.hue})` }}
+                className="absolute inset-x-0 top-0 h-1.5"
+                style={{
+                  backgroundImage: `linear-gradient(90deg, var(${metric.hue}), color-mix(in srgb, var(${metric.hue}) 45%, transparent))`,
+                }}
                 aria-hidden
               />
               <div className="flex items-baseline justify-between gap-2 px-3 pt-4 pb-1">
@@ -77,7 +82,13 @@ export function SensorTrends({ readings }: { readings: readonly EspReading[] }) 
                 >
                   {tMetrics(`${metric.i18nKey}.label`)}
                 </h3>
-                <span className="numeric text-[11px] text-text-muted">
+                <span
+                  className="numeric rounded-[4px] px-1.5 py-0.5 text-[11px]"
+                  style={{
+                    backgroundColor: `var(${metric.hue}-tint)`,
+                    color: `var(${metric.hue}-ink)`,
+                  }}
+                >
                   {metric.unit}
                 </span>
               </div>
